@@ -1,0 +1,154 @@
+digraph G {
+	graph [fontname="DejaVu Sans",
+		fontsize=11,
+		label=<<b>Class Diagram 2 - Catalogue, cart, checkout, orders and reviews</b>>,
+		labelloc=t,
+		newrank=true,
+		nodesep=0.35,
+		rankdir=LR,
+		ranksep=0.6,
+		splines=true
+	];
+	node [fontname="DejaVu Sans",
+		fontsize=9,
+		shape=plain
+	];
+	edge [color="#444444",
+		fontname="DejaVu Sans",
+		fontsize=8
+	];
+	subgraph cluster_0 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_AccessGuard	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>AccessGuard</i></b></td></tr></table>>];
+		org_example_service_CartService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>CartService</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- auth: AccessGuard<br/>- carts: CartRepository<br/>- products: ProductRepository</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» CartService(auth: AccessGuard, <br/>&#160;&#160;&#160;&#160;carts: CartRepository, products: ProductRepository)<br/>+ addToCart(token: SessionToken, productId: ProductId, <br/>&#160;&#160;&#160;&#160;quantity: Quantity): CartView<br/>+ changeQuantity(token: SessionToken, productId: ProductId, <br/>&#160;&#160;&#160;&#160;newQuantity: Quantity): CartView<br/>+ clearCart(token: SessionToken): CartView<br/>+ removeFromCart(token: SessionToken, <br/>&#160;&#160;&#160;&#160;productId: ProductId): CartView<br/>+ viewCart(token: SessionToken): CartView<br/>- cartOf(token: SessionToken): ShoppingCart<br/>- currentPrice(productId: ProductId): Money<br/><u>- ensureStockCovers(product: Product, quantity: Quantity): void</u><br/>- requireActiveProduct(productId: ProductId): Product<br/>- toLineView(item: CartItem): CartLineView<br/>- toView(cart: ShoppingCart): CartView</td></tr></table>>];
+		org_example_service_CatalogService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>CatalogService</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- products: ProductRepository<br/>- categories: CategoryRepository<br/>- reviews: ReviewRepository</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» CatalogService(products: ProductRepository, <br/>&#160;&#160;&#160;&#160;categories: CategoryRepository, reviews: ReviewRepository)<br/>+ listBrands(): List&lt;String&gt;<br/>+ listCategories(): List&lt;Category&gt;<br/>+ listProducts(sort: SortOption): List&lt;Product&gt;<br/>+ productPage(productId: ProductId): ProductPage<br/>+ productsInCategory(categoryId: CategoryId, <br/>&#160;&#160;&#160;&#160;sort: SortOption): List&lt;Product&gt;<br/>+ search(query: SearchQuery, filter: ProductFilter, <br/>&#160;&#160;&#160;&#160;sort: SortOption): List&lt;Product&gt;<br/>- requireActiveCategory(categoryId: CategoryId): Category<br/>- requireActiveProduct(productId: ProductId): Product</td></tr></table>>];
+		org_example_service_CheckoutService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>CheckoutService</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- auth: AccessGuard<br/>- carts: CartRepository<br/>- products: ProductRepository<br/>- drafts: OrderDraftRepository<br/>- orders: OrderRepository<br/>- ids: IdGenerator<br/>- clock: Clock</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» CheckoutService(auth: AccessGuard, <br/>&#160;&#160;&#160;&#160;carts: CartRepository, products: ProductRepository, <br/>&#160;&#160;&#160;&#160;drafts: OrderDraftRepository, orders: OrderRepository, <br/>&#160;&#160;&#160;&#160;ids: IdGenerator, clock: Clock)<br/>+ cancelCheckout(token: SessionToken): void<br/>+ chooseShippingAddress(token: SessionToken, <br/>&#160;&#160;&#160;&#160;addressId: AddressId): OrderDraft<br/>+ currentDraft(token: SessionToken): OrderDraft<br/>+ placeOrder(token: SessionToken): Order<br/>+ startCheckout(token: SessionToken): OrderDraft<br/>- ensureAvailable(line: OrderLine): void<br/>- priceLines(items: List&lt;CartItem&gt;): List&lt;OrderLine&gt;<br/>- requireDraft(customerId: UserId): OrderDraft</td></tr></table>>];
+		org_example_service_OrderService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>OrderService</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- auth: AccessGuard<br/>- orders: OrderRepository<br/>- payments: PaymentRepository<br/>- users: UserRepository<br/>- clock: Clock</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» OrderService(auth: AccessGuard, <br/>&#160;&#160;&#160;&#160;orders: OrderRepository, payments: PaymentRepository, <br/>&#160;&#160;&#160;&#160;users: UserRepository, clock: Clock)<br/>+ allOrders(managerToken: SessionToken, <br/>&#160;&#160;&#160;&#160;status: OrderStatus): List&lt;ManagedOrderView&gt;<br/>+ changeStatus(managerToken: SessionToken, orderId: OrderId, <br/>&#160;&#160;&#160;&#160;next: OrderStatus): ManagedOrderView<br/>+ managedOrder(managerToken: SessionToken, <br/>&#160;&#160;&#160;&#160;orderId: OrderId): ManagedOrderView<br/>+ myOrder(token: SessionToken, orderId: OrderId): Order<br/>+ myOrders(token: SessionToken): List&lt;Order&gt;<br/>- requireOrder(orderId: OrderId): Order<br/>- toManagedView(order: Order): ManagedOrderView</td></tr></table>>];
+		org_example_service_ReviewService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ReviewService</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- auth: AccessGuard<br/>- reviews: ReviewRepository<br/>- products: ProductRepository<br/>- orders: OrderRepository<br/>- ids: IdGenerator<br/>- clock: Clock</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» ReviewService(auth: AccessGuard, <br/>&#160;&#160;&#160;&#160;reviews: ReviewRepository, products: ProductRepository, <br/>&#160;&#160;&#160;&#160;orders: OrderRepository, ids: IdGenerator, clock: Clock)<br/>+ canReview(token: SessionToken, productId: ProductId): boolean<br/>+ commentOnProduct(token: SessionToken, productId: ProductId, <br/>&#160;&#160;&#160;&#160;comment: ReviewText): Review<br/>+ productReviews(productId: ProductId): List&lt;ReviewView&gt;<br/>+ rateProduct(token: SessionToken, productId: ProductId, <br/>&#160;&#160;&#160;&#160;rating: Rating): Review<br/>- newId(): ReviewId<br/>- now(): LocalDateTime<br/>- requirePurchasedProduct(customer: User, <br/>&#160;&#160;&#160;&#160;productId: ProductId): Product</td></tr></table>>];
+	}
+	subgraph cluster_1 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service.dto</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_dto_CartLineView	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>CartLineView</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- productId: ProductId<br/>- productName: String<br/>- unitPrice: Money<br/>- quantity: Quantity<br/>- lineTotal: Money<br/>- available: boolean</td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_service_dto_CartView	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>CartView</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- lines: List&lt;CartLineView&gt;<br/>- total: Money</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ isEmpty(): boolean<br/>+ unitCount(): int</td></tr></table>>];
+		org_example_service_dto_ManagedOrderView	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>ManagedOrderView</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- order: Order<br/>- customerName: String<br/>- latestPayment: Optional&lt;PaymentStatus&gt;<br/>- maskedTrackingCode: String<br/>- paymentAttempts: int</td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_service_dto_ProductPage	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>ProductPage</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- product: Product<br/>- categoryName: String<br/>- reviews: List&lt;ReviewView&gt;<br/>- purchasable: boolean</td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_service_dto_RegistrationRequest	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>RegistrationRequest</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- fullName: String<br/>- email: String<br/>- phone: String<br/>- rawPassword: String</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ toString(): String</td></tr></table>>];
+		org_example_service_dto_ReviewView	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>ReviewView</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- authorName: ReviewerName<br/>- rating: Optional&lt;Rating&gt;<br/>- comment: ReviewText<br/>- writtenAt: LocalDateTime</td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>+ from(review: Review): ReviewView</u></td></tr></table>>];
+	}
+	subgraph cluster_2 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service.repository</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_repository_CartRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>CartRepository</i></b></td></tr></table>>];
+		org_example_service_repository_CategoryRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>CategoryRepository</i></b></td></tr></table>>];
+		org_example_service_repository_IdGenerator	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>IdGenerator</i></b></td></tr></table>>];
+		org_example_service_repository_OrderDraftRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>OrderDraftRepository</i></b></td></tr></table>>];
+		org_example_service_repository_OrderRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>OrderRepository</i></b></td></tr></table>>];
+		org_example_service_repository_PaymentRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>PaymentRepository</i></b></td></tr></table>>];
+		org_example_service_repository_ProductRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>ProductRepository</i></b></td></tr></table>>];
+		org_example_service_repository_ReviewRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>ReviewRepository</i></b></td></tr></table>>];
+		org_example_service_repository_UserRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>UserRepository</i></b></td></tr></table>>];
+	}
+	org_example_service_CartService -> org_example_service_AccessGuard	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" auth"];
+	org_example_service_CartService -> org_example_service_repository_CartRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" carts"];
+	org_example_service_CartService -> org_example_service_repository_ProductRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" products"];
+	org_example_service_CatalogService -> org_example_service_repository_CategoryRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" categories",
+		minlen=1];
+	org_example_service_CatalogService -> org_example_service_repository_ProductRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" products"];
+	org_example_service_CatalogService -> org_example_service_repository_ReviewRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" reviews"];
+	org_example_service_CheckoutService -> org_example_service_AccessGuard	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" auth"];
+	org_example_service_CheckoutService -> org_example_service_repository_CartRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" carts"];
+	org_example_service_CheckoutService -> org_example_service_repository_IdGenerator	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" ids"];
+	org_example_service_CheckoutService -> org_example_service_repository_OrderDraftRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" drafts",
+		minlen=1];
+	org_example_service_CheckoutService -> org_example_service_repository_OrderRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" orders"];
+	org_example_service_CheckoutService -> org_example_service_repository_ProductRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" products"];
+	org_example_service_OrderService -> org_example_service_AccessGuard	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" auth"];
+	org_example_service_OrderService -> org_example_service_repository_OrderRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" orders"];
+	org_example_service_OrderService -> org_example_service_repository_PaymentRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" payments",
+		minlen=1];
+	org_example_service_OrderService -> org_example_service_repository_UserRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" users",
+		minlen=2];
+	org_example_service_ReviewService -> org_example_service_AccessGuard	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" auth"];
+	org_example_service_ReviewService -> org_example_service_repository_IdGenerator	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" ids"];
+	org_example_service_ReviewService -> org_example_service_repository_OrderRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" orders"];
+	org_example_service_ReviewService -> org_example_service_repository_ProductRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" products"];
+	org_example_service_ReviewService -> org_example_service_repository_ReviewRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" reviews"];
+	org_example_service_dto_CartLineView -> org_example_service_dto_CartView	[style=invis];
+	org_example_service_dto_CartView -> org_example_service_dto_ManagedOrderView	[style=invis];
+	org_example_service_dto_ManagedOrderView -> org_example_service_dto_ProductPage	[style=invis];
+	org_example_service_dto_ProductPage -> org_example_service_dto_RegistrationRequest	[style=invis];
+}

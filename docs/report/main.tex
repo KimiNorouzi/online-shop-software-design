@@ -1,0 +1,634 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  درس اصول طراحی نرم‌افزار — مستند طراحی فاز ۲ پروژه (فروشگاه آنلاین)
+%%
+%%  نحوه کامپایل:   xelatex main.tex
+%%  فایل‌های لازم:  main.tex، پوشه figures/، aut-logo.png و قلم‌های B Nazanin
+%%                  (dsnotation.sty اختیاری است)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[12pt,a4paper]{article}
+
+%%-----------------------------------------------------------------------------
+%%  بسته‌ها  (xepersian همواره باید آخرین بسته باشد)
+%%-----------------------------------------------------------------------------
+\usepackage[a4paper,top=2.4cm,bottom=2.4cm,left=2cm,right=2cm,headsep=0.6cm,
+            footskip=1.1cm]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{pdflscape}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage[hidelinks,unicode]{hyperref}
+
+%% اگر newunicodechar نصب نباشد، سند باز هم کامپایل می‌شود
+\IfFileExists{newunicodechar.sty}
+  {\usepackage{newunicodechar}}
+  {\providecommand{\newunicodechar}[2]{}}
+
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.multipart,fit}
+
+%% اگر dsnotation.sty کنار فایل باشد بارگذاری می‌شود؛ اگر نباشد، سند باز هم کامپایل می‌شود
+\IfFileExists{dsnotation.sty}{\usepackage{dsnotation}}{}
+
+%% رنگ‌های قالب (فقط اگر dsnotation آن‌ها را تعریف نکرده باشد)
+\providecolor{dsink}{RGB}{30,40,70}
+\providecolor{dsgrey}{RGB}{110,110,120}
+\providecolor{dsgroup}{RGB}{70,110,170}
+\providecolor{dsgroupbg}{RGB}{238,244,252}
+\providecolor{dsaccent}{RGB}{200,90,40}
+\providecolor{dsnotebg}{RGB}{255,248,232}
+\providecolor{dsnotebd}{RGB}{215,160,60}
+
+%%==PREAMBLE-FONTS-BEGIN==
+\usepackage{xepersian}
+
+%%-----------------------------------------------------------------------------
+%%  قلم‌ها
+%%-----------------------------------------------------------------------------
+\settextfont[Scale=1.3,
+             BoldFont={B Nazanin Bold.ttf},
+             ItalicFont={BNazanin.ttf},
+             BoldItalicFont={B Nazanin Bold.ttf}]{BNazanin.ttf}
+\setlatintextfont[Scale=0.90]{Times New Roman}
+\setlatinsansfont[Scale=0.90]{Times New Roman}
+%% برای کد، قلم هم‌عرض لازم است (اگر Courier New نباشد، Menlo یا DejaVu Sans Mono)
+\IfFontExistsTF{Courier New}
+  {\setlatinmonofont[Scale=0.92]{Courier New}}
+  {\IfFontExistsTF{Menlo}
+     {\setlatinmonofont[Scale=0.85]{Menlo}}
+     {\setlatinmonofont[Scale=0.85]{DejaVu Sans Mono}}}
+
+%% قلم جایگزین برای نشانه‌هایی که B Nazanin ندارد (— • …)
+\newfontfamily\symbolfallbackfont[Scale=1.05]{Times New Roman}
+\newunicodechar{—}{{\symbolfallbackfont\char"2014}}
+\newunicodechar{–}{{\symbolfallbackfont\char"2013}}
+\newunicodechar{…}{{\symbolfallbackfont\char"2026}}
+\newunicodechar{•}{{\symbolfallbackfont\char"2022}}
+%%==PREAMBLE-FONTS-END==
+
+%% نشانه‌ی گلوله‌ی فهرست‌ها
+\newcommand{\dsbullet}{\raisebox{0.28ex}{\tikz\fill[dsaccent] (0,0) circle (1.5pt);}}
+\newcommand{\dsbulletii}{\raisebox{0.28ex}{\tikz\draw[dsaccent,line width=0.5pt] (0,0) circle (1.3pt);}}
+\renewcommand{\labelitemi}{\dsbullet}
+\renewcommand{\labelitemii}{\dsbulletii}
+\setlist[itemize,1]{label=\dsbullet}
+\setlist[itemize,2]{label=\dsbulletii}
+
+%%-----------------------------------------------------------------------------
+%%  سبک عنوان‌ها
+%%-----------------------------------------------------------------------------
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{dsink}}{\thesection}{0.7em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{dsink}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.6em}{1.1em}
+\titlespacing*{\subsection}{0pt}{1.4em}{0.6em}
+
+\captionsetup{font=small,labelfont=bf,justification=centering,skip=4pt}
+
+%%-----------------------------------------------------------------------------
+%%  سربرگ و پابرگ
+%%-----------------------------------------------------------------------------
+%% بدون سربرگ (برخی صفحه‌ها افقی‌اند)؛ فقط شماره صفحه در پابرگ
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\addtolength{\topmargin}{-12pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlength{\emergencystretch}{2.5em}
+\linespread{1.35}
+
+%%-----------------------------------------------------------------------------
+%%  ابزارهای کمکی
+%%-----------------------------------------------------------------------------
+% اصطلاح انگلیسی درون متن فارسی
+\newcommand{\en}[1]{\lr{\textsf{#1}}}
+% نام کلاس / متد / متغیر در متن
+\newcommand{\code}[1]{\lr{\texttt{#1}}}
+
+% جعبه نکته
+\newtcolorbox{dsremark}[1][]{
+  enhanced, breakable, colback=white, colframe=dsaccent,
+  boxrule=0.5pt, arc=1.5pt, left=5pt, right=5pt, top=4pt, bottom=4pt,
+  fontupper=\small, borderline west={2.2pt}{0pt}{dsaccent}, #1}
+
+% جعبه پاسخ کوتاه
+\definecolor{verdictteal}{RGB}{0,128,128}
+\newtcolorbox{verdict}[1][]{
+  enhanced, breakable, sharp corners,
+  colback=verdictteal!4,            % very light teal background
+  colframe=verdictteal!20,          % faint thin frame
+  boxrule=0.4pt,
+  borderline east={2pt}{0pt}{verdictteal},  % teal bar on the right
+  left=6pt, right=9pt, top=5pt, bottom=5pt,
+  #1}
+
+% جعبه کد قبل و بعد از بازطراحی
+\definecolor{beforered}{RGB}{185,70,70}
+\definecolor{aftergreen}{RGB}{40,130,70}
+\newtcolorbox{codebefore}[1]{
+  enhanced, colback=beforered!3, colframe=beforered!55, boxrule=0.5pt, arc=1.5pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt, fonttitle=\small\bfseries,
+  fontupper=\footnotesize, coltitle=white, colbacktitle=beforered!75, title={#1}}
+\newtcolorbox{codeafter}[1]{
+  enhanced, colback=aftergreen!3, colframe=aftergreen!55, boxrule=0.5pt, arc=1.5pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt, fonttitle=\small\bfseries,
+  fontupper=\footnotesize, coltitle=white, colbacktitle=aftergreen!75, title={#1}}
+
+% جداکننده بخش‌ها
+\newcommand{\qsep}{%
+  \vspace*{0.5cm}
+  {\color{dsgrey}\hrule height 0.5pt}
+  \vspace*{-0.6cm}}
+
+% شماره صفحه افقی در پایین صفحه‌های افقی (پابرگ معمولی در این صفحه‌ها خاموش است)
+\newcommand{\landscapepagenumber}{\vfill\centerline{\small\thepage}\vspace*{-0.6cm}}
+
+% نمودار در یک صفحه افقی (بدون عنوان بخش)
+\newcommand{\widefigure}[3]{% file, height, caption
+  \begin{landscape}
+  \thispagestyle{empty}
+  \begin{center}
+  \includegraphics[width=\linewidth,height=#2,keepaspectratio]{figures/#1}
+  \captionof{figure}{#3}
+  \end{center}
+  \landscapepagenumber
+  \end{landscape}}
+
+% بخش کامل در یک صفحه افقی: عنوان، متن کوتاه و نمودار
+\newcommand{\widesection}[5]{% title, text, file, height, caption
+  \begin{landscape}
+  \thispagestyle{empty}
+  \subsection*{#1}
+  #2
+  \begin{center}
+  \includegraphics[width=\linewidth,height=#4,keepaspectratio]{figures/#3}
+  \captionof{figure}{#5}
+  \end{center}
+  \landscapepagenumber
+  \end{landscape}}
+
+% لوگو: logo/aut-logo.png یا aut-logo.png
+\newcommand{\autlogo}[1]{%
+  \IfFileExists{logo/aut-logo.png}{\includegraphics[width=#1]{logo/aut-logo.png}}{%
+  \IfFileExists{aut-logo.png}{\includegraphics[width=#1]{aut-logo.png}}{}}}
+
+\hypersetup{
+  pdftitle={اصول طراحی نرم‌افزار — مستند طراحی فاز ۲ پروژه},
+  pdfauthor={کیمیا نوروزی، روژان واصف},
+  pdfsubject={Online Shop - Phase 2},
+  colorlinks=false}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%=============================================================================
+%%  صفحه عنوان
+%%=============================================================================
+\thispagestyle{empty}
+\begin{center}
+\linespread{1}\selectfont
+\vspace*{-1cm}
+\autlogo{2.8cm}
+
+\vspace{0.4cm}
+{\large \textbf{ دانشکده ریاضی و علوم کامپیوتر}}
+
+\vspace{0.5cm}
+{\color{dsgroup}\rule{0.78\textwidth}{0.8pt}}
+
+\vspace{0.4cm}
+{\huge\bfseries اصول طراحی نرم‌افزار}
+
+\vspace{0.45cm}
+\textbf{\textcolor{teal}{
+{\Large  مستند طراحی فاز ۲ پروژه}}}
+
+\vspace{0.3cm}
+\textbf{\large فروشگاه آنلاین}
+
+\vspace{0.4cm}
+{\color{dsgroup}\rule{0.78\textwidth}{0.8pt}}
+
+\vspace{0.5cm}
+{\large استاد درس}\\[0.3em]
+{\Large\bfseries دکتر هانیه فلاح}
+
+\vspace{0.6cm}
+{\large\bfseries کیمیا نوروزی - 40112052}\\[0.35em]
+{\large\bfseries روژان واصف - 40113434}
+
+\vspace{0.5cm}
+آدرس مخزن:\quad \lr{\texttt{github.com/KimiNorouzi/online-shop-software-design}}
+\end{center}
+
+\vspace{0.3cm}
+\begin{center}\small
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.15\textwidth} p{0.13\textwidth} p{0.66\textwidth}@{}}
+\toprule
+\textbf{عضو} & \textbf{شاخه} & \textbf{تقسیم وظایف} \\
+\midrule
+کیمیا نوروزی & \lr{\texttt{member-1}} &
+واسط‌های مخزن و ترکیب به‌جای وراثت؛ \code{StockLedger} و قواعد تأیید پرداخت؛ نمودار کامپوننت و
+استقرار؛ \code{README}؛ بازبینی \en{Pull Request} روژان \\
+روژان واصف & \lr{\texttt{member-2}} &
+تفکیک واسط‌های احراز هویت و سرویس حساب؛ \code{CodeGenerator} و واسط‌های اعلان؛ منوهای مبتنی بر
+\code{MenuOption}؛ نمودارهای کلاس، شیء، فعالیت و توالی؛ این مستند؛ بازبینی \en{Pull Request} کیمیا \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}{\color{dsgrey}\large آذر ۱۴۰۵}\end{center}
+\clearpage
+\setcounter{page}{1}
+
+%%=============================================================================
+\subsection*{۱. معرفی سامانه}
+%%=============================================================================
+سامانه ما یک فروشگاه آنلاین با رابط خط فرمان است که در فاز ۱ از روی داستان‌های کاربری مدل‌سازی کردیم
+و با جاوا ۱۷ و \en{Maven} پیاده‌سازی شد. مهمان می‌تواند محصولات را مرور، جستجو و فیلتر کند و ثبت‌نام
+کند؛ مشتری سبد خرید، تسویه، پرداخت از طریق درگاه شبیه‌سازی‌شده، پیگیری سفارش و ثبت نظر دارد؛ مدیر
+محصولات، موجودی انبار و وضعیت سفارش‌ها را مدیریت می‌کند. داده‌ها در حافظه نگه‌داری می‌شوند.
+
+در این فاز رفتار سامانه را تغییر ندادیم؛ ساختار کد را مطابق اصول \en{SOLID} بازطراحی کردیم و همه
+نمودارها را از روی کد نهایی رسم کردیم.
+
+%%=============================================================================
+\subsection*{۲. ساختار کلی}
+%%=============================================================================
+لایه‌بندی فاز ۱ حفظ شده و وابستگی‌ها همیشه به سمت مدل است. تغییر اصلی این است که لایه سرویس اکنون فقط
+به واسط‌ها وابسته است و تنها کلاس \code{ApplicationContext} پیاده‌سازی‌ها را انتخاب و به هم وصل می‌کند.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.36\textwidth} p{0.58\textwidth}@{}}
+\toprule
+\textbf{بسته} & \textbf{مسئولیت} \\
+\midrule
+\code{org.example} & نقطه شروع، ساخت و اتصال اجزا، داده نمونه \\
+\code{org.example.cli} & رابط خط فرمان \\
+\code{org.example.service} & موارد کاربرد و \code{StockLedger} \\
+\code{service.repository} & واسط‌های مخزن (جدید) \\
+\code{service.storage} & پیاده‌سازی درون‌حافظه‌ای مخازن \\
+\code{service.payment.verification} & قواعد تأیید پرداخت (جدید) \\
+\code{service.security} & هش رمز عبور و تولید کد تصادفی \\
+\code{service.notification} & ارسال و خواندن اعلان‌ها \\
+\code{org.example.model} & موجودیت‌ها، اشیای مقداری و قوانین دامنه \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%%=============================================================================
+\subsection*{۳. نمودار کلاس}
+%%=============================================================================
+کد نهایی ۱۴۴ نوع دارد؛ به همین دلیل نمودار کلاس را در شش نما رسم کردیم. هر نما یک بخش را با همه فیلدها
+و متدها نشان می‌دهد و کلاس‌های بخش‌های دیگر را فقط با نام. این نماها را با ابزاری که نوشتیم مستقیماً از
+کلاس‌های کامپایل‌شده تولید کردیم تا دقیقاً با کد یکسان باشند.
+
+رنگ زرد، آبی، سبز و بنفش به ترتیب کلاس، واسط، \en{record} و \en{enum} را نشان می‌دهد؛ در نمای دامنه، پیکان
+خط‌چین ارجاع با شناسه و لوزی توپر ترکیب است.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{figures/class-1-access-accounts}
+\caption{نمای ۱ — احراز هویت، حساب‌ها و پروفایل}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{figures/class-2-shopping}
+\caption{نمای ۲ — کاتالوگ، سبد خرید، تسویه، سفارش و نظر}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{figures/class-3-payment-inventory}
+\caption{نمای ۳ — پرداخت، قواعد تأیید و موجودی}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{figures/class-4-repositories}
+\caption{نمای ۴ — واسط‌های مخزن و پیاده‌سازی درون‌حافظه‌ای}
+\end{figure}
+
+\widefigure{class-5-domain}{14.6cm}{نمای ۵ — مدل دامنه}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{figures/class-6-cli}
+\caption{نمای ۶ — رابط خط فرمان و سرهم‌کردن برنامه}
+\end{figure}
+
+%%=============================================================================
+\widesection{۴. نمودار شیء}{%
+وضعیت اشیا را پس از بارگذاری داده نمونه نشان می‌دهیم، وقتی مشتری کتاب «\lr{Clean Code}» را خریده، پرداخت
+کرده و برای آن نظر داده است. مقادیر از برنامه در حال اجرا خوانده شده‌اند.}%
+{object-diagram}{12.2cm}{نمودار شیء — وضعیت پس از سفارش پرداخت‌شده \code{O-1001}}
+
+%%=============================================================================
+\subsection*{۵. نمودار فعالیت}
+%%=============================================================================
+فرایند تسویه سبد و پرداخت را در چهار ستون رسم کردیم: مشتری، \code{CheckoutService}، \code{PaymentService}
+و درگاه پرداخت. شرط‌ها همان بررسی‌های کد هستند.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{figures/activity-diagram}
+\caption{نمودار فعالیت — تسویه سبد خرید و پرداخت}
+\end{figure}
+
+\clearpage
+%%=============================================================================
+\subsection*{۶. نمودار کامپوننت}
+%%=============================================================================
+دایره‌ها واسط‌های ارائه‌شده و پیکان‌های خط‌چین واسط‌های موردنیاز هر کامپوننت هستند. چون سرویس‌ها فقط از
+طریق واسط با ذخیره‌سازی، امنیت، اعلان و درگاه کار می‌کنند، هر کدام از این کامپوننت‌ها بدون تغییر سرویس‌ها
+قابل جایگزینی است.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{figures/component-diagram}
+\caption{نمودار کامپوننت}
+\end{figure}
+
+%%=============================================================================
+\widesection{۷. نمودار استقرار}{%
+برنامه روی رایانه توسعه با \en{JDK 17} و \en{Maven} ساخته و آزمون می‌شود و خروجی آن یک فایل \en{jar} است
+که روی هر رایانه دارای جاوا ۱۷ در ترمینال اجرا می‌شود. داده‌ها و درگاه شبیه‌سازی‌شده درون همان \en{JVM}
+هستند.}%
+{deployment-diagram}{12.2cm}{نمودار استقرار}
+
+%%=============================================================================
+\widesection{۸. نمودار توالی (بخش امتیازی)}{%
+سناریوی پرداخت سفارش را به ترتیب فراخوانی‌های کد رسم کردیم: ساخت تلاش پرداخت، ارسال به درگاه، تأیید
+گزارش درگاه با قواعد تأیید، و در صورت پذیرش کاهش موجودی و ثبت پرداخت.}%
+{sequence-diagram}{12.2cm}{نمودار توالی — پرداخت سفارش}
+
+%%=============================================================================
+\subsection*{۹. تغییرات انجام‌شده برای رعایت اصول \lr{SOLID}}
+%%=============================================================================
+\begin{center}\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{0.08\textwidth} p{0.43\textwidth} p{0.43\textwidth}@{}}
+\toprule
+\textbf{اصل} & \textbf{مشکل در فاز ۱} & \textbf{اصلاح در فاز ۲} \\
+\midrule
+\en{SRP} & تغییر موجودی در سه سرویس تکرار شده بود؛ یک سرویس هم ثبت‌نام و هم بازیابی رمز را انجام می‌داد &
+  \code{StockLedger}؛ دو سرویس جدا برای ثبت‌نام و بازیابی رمز \\
+\en{OCP} & بررسی‌های پرداخت در یک زنجیره \code{if}؛ گزینه‌های منو در \code{switch} &
+  قواعد تأیید پرداخت؛ منوی ساخته‌شده از \code{MenuOption} \\
+\en{LSP} & مخازن عملیات حذف را به ارث می‌بردند در حالی که سفارش نباید حذف شود &
+  ترکیب به‌جای وراثت \\
+\en{ISP} & همه سرویس‌ها به کل \code{AuthService} وابسته بودند &
+  واسط‌های \code{AccessGuard} و \code{Authenticator} \\
+\en{DIP} & وابستگی سرویس‌ها به کلاس‌های ذخیره‌سازی و ساخت مستقیم \code{SecureRandom} &
+  واسط‌های مخزن، \code{CodeGenerator} و \code{NotificationSender} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%%-----------------------------------------------------------------------------
+\subsection*{۹-۱. وارونگی وابستگی: واسط‌های مخزن}
+سرویس‌ها مستقیماً به کلاس‌های درون‌حافظه‌ای وابسته بودند. واسط‌های مخزن را در بسته
+\code{service.repository} تعریف کردیم و پیاده‌سازی‌ها را به \code{service.storage} بردیم. به همین شکل
+سرویس‌ها به‌جای ساختن تولیدکننده تصادفی، یک \code{CodeGenerator} دریافت می‌کنند و بازیابی رمز به‌جای کلاس
+صندوق اعلان، به واسط \code{NotificationSender} وابسته است.
+
+\begin{codebefore}{فاز ۱ — \lr{CheckoutService}}
+\begin{latin}
+\begin{verbatim}
+private final AuthService auth;
+private final InMemoryRepository<UserId, ShoppingCart> carts;
+private final InMemoryRepository<ProductId, Product> products;
+private final InMemoryRepository<UserId, OrderDraft> drafts;
+private final OrderRepository orders;   // concrete class
+\end{verbatim}
+\end{latin}
+\end{codebefore}
+\begin{codeafter}{فاز ۲ — \lr{CheckoutService}}
+\begin{latin}
+\begin{verbatim}
+private final AccessGuard auth;            // interface
+private final CartRepository carts;        // interface
+private final ProductRepository products;  // interface
+private final OrderDraftRepository drafts; // interface
+private final OrderRepository orders;      // interface
+\end{verbatim}
+\end{latin}
+\end{codeafter}
+
+%%-----------------------------------------------------------------------------
+\subsection*{۹-۲. جایگزینی لیسکوف: ترکیب به‌جای وراثت}
+مخازن سفارش و پرداخت از یک کلاس عمومی ارث می‌بردند و عملیات حذف را هم به ارث می‌بردند؛ تنها راه
+جلوگیری از حذف، بازنویسی آن برای پرتاب استثنا بود که قرارداد کلاس پایه را می‌شکند. اکنون هر مخزن یک
+\code{InMemoryStore} خصوصی دارد و فقط عملیات واسط خودش را ارائه می‌کند؛ حذف فقط در مخزن پیش‌نویس سفارش
+وجود دارد.
+
+\begin{codebefore}{فاز ۱}
+\begin{latin}
+\begin{verbatim}
+public class OrderRepository extends InMemoryRepository<OrderId, Order> { ... }
+// inherited and public: deleteById(OrderId), count(), ...
+\end{verbatim}
+\end{latin}
+\end{codebefore}
+\begin{codeafter}{فاز ۲}
+\begin{latin}
+\begin{verbatim}
+public class InMemoryOrderRepository
+        extends AbstractInMemoryRepository<OrderId, Order>
+        implements OrderRepository { ... }   // no deleteById
+\end{verbatim}
+\end{latin}
+\end{codeafter}
+
+%%-----------------------------------------------------------------------------
+\subsection*{۹-۳. باز/بسته: قواعد تأیید پرداخت}
+بررسی گزارش درگاه در یک متد با زنجیره \code{if} انجام می‌شد و هر بررسی جدید نیازمند تغییر
+\code{PaymentService} بود. هر بررسی را به یک کلاس جدا تبدیل کردیم که واسط \code{PaymentVerificationRule}
+را پیاده می‌کند و \code{PaymentVerifier} آن‌ها را به ترتیب اجرا می‌کند.
+
+\begin{codebefore}{فاز ۱ — \lr{PaymentService}}
+\begin{latin}
+\begin{verbatim}
+private String findRejectionReason(GatewayCallback cb, Payment payment,
+        Order order) {
+    if (!cb.successful()) return cb.message();
+    if (!cb.paidAmount().equals(payment.amount()) ...) return "...";
+    if (!order.isPayable()) return "...";
+    for (OrderLine line : order.lines()) { ... }
+    return null;
+}
+\end{verbatim}
+\end{latin}
+\end{codebefore}
+\begin{codeafter}{فاز ۲ — \lr{PaymentVerifier}}
+\begin{latin}
+\begin{verbatim}
+public static PaymentVerifier withDefaultRules(ProductRepository products) {
+    return new PaymentVerifier(List.of(
+            new GatewayApprovalRule(),
+            new AmountMatchesRule(),
+            new OrderPayableRule(),
+            new StockAvailableRule(products)));
+}
+\end{verbatim}
+\end{latin}
+\end{codeafter}
+
+%%-----------------------------------------------------------------------------
+\subsection*{۹-۴. باز/بسته: منوهای خط فرمان}
+منوی مشتری و منوی مدیر حلقه یکسانی داشتند و گزینه‌ها را در یک \code{switch} تکرار می‌کردند. یک
+\code{MainMenu} عمومی ساختیم که با فهرستی از \code{MenuOption} پیکربندی می‌شود؛ \code{ShopCli} هم منوی هر
+نقش را از یک \code{Map} برمی‌دارد. افزودن گزینه یا نقش جدید فقط یک خط است.
+
+\begin{codebefore}{فاز ۱ — \lr{CustomerMenu}}
+\begin{latin}
+\begin{verbatim}
+switch (choice) {
+    case 1 -> catalogMenu.run();
+    case 2 -> cartMenu.run();
+    case 3 -> orderHistoryMenu.run();
+    case 4 -> profileMenu.run();
+    default -> logOut();
+}
+\end{verbatim}
+\end{latin}
+\end{codebefore}
+\begin{codeafter}{فاز ۲ — \lr{CliAssembler}}
+\begin{latin}
+\begin{verbatim}
+MainMenu customerMenu = new MainMenu(io, context.authenticator(), session,
+        () -> "Hello, " + session.displayName(), List.of(
+                new MenuOption("Store", catalogMenu::run),
+                new MenuOption("My cart", cartMenu::run),
+                new MenuOption("My orders", orderHistoryMenu::run),
+                new MenuOption("My profile and addresses", profileMenu::run)));
+\end{verbatim}
+\end{latin}
+\end{codeafter}
+
+%%-----------------------------------------------------------------------------
+\subsection*{۹-۵. تک‌مسئولیتی}
+\begin{itemize}[leftmargin=1.6em,itemsep=0.25em]
+  \item تغییر موجودی و ثبت تاریخچه آن در سه سرویس تکرار شده بود؛ این مسئولیت را به \code{StockLedger}
+        منتقل کردیم.
+  \item ثبت‌نام و بازیابی رمز را که در یک سرویس بودند، به دو سرویس \code{RegistrationService} و
+        \code{PasswordRecoveryService} تفکیک کردیم.
+  \item با انتقال بررسی‌ها به \code{PaymentVerifier} و تغییر موجودی به \code{StockLedger}، سرویس پرداخت
+        فقط چرخه پرداخت را مدیریت می‌کند.
+\end{itemize}
+
+\begin{codebefore}{فاز ۱ — \lr{InventoryService.adjustStock}}
+\begin{latin}
+\begin{verbatim}
+Stock before = product.stock();
+StockChangeReason reason;
+if (delta > 0) { product.increaseStock(new Quantity(delta)); ... }
+else { product.decreaseStock(new Quantity(-delta)); ... }
+stockLog.record(new StockChange(productId, before, product.stock(), reason,
+        manager.id(), LocalDateTime.now(clock)));
+\end{verbatim}
+\end{latin}
+\end{codebefore}
+\begin{codeafter}{فاز ۲ — \lr{InventoryService.adjustStock}}
+\begin{latin}
+\begin{verbatim}
+stockLedger.adjust(product, delta, manager.id());
+\end{verbatim}
+\end{latin}
+\end{codeafter}
+
+%%-----------------------------------------------------------------------------
+\subsection*{۹-۶. تفکیک واسط}
+هشت سرویس فقط به بررسی نشست کاربر نیاز داشتند اما به کل \code{AuthService} وابسته بودند. این کلاس اکنون
+دو واسط را پیاده می‌کند: \code{AccessGuard} برای سرویس‌ها و \code{Authenticator} برای منوها. صندوق اعلان
+هم دو واسط جدا برای ارسال و خواندن دارد.
+
+\begin{codeafter}{فاز ۲}
+\begin{latin}
+\begin{verbatim}
+public class AuthService implements Authenticator, AccessGuard { ... }
+
+public class CartService {
+    private final AccessGuard auth;   // requireUser, requireManager only
+\end{verbatim}
+\end{latin}
+\end{codeafter}
+
+%%=============================================================================
+\subsection*{۱۰. آزمون‌ها}
+%%=============================================================================
+\begin{verdict}
+هر ۴۲ آزمون فاز ۱ پس از بازطراحی بدون تغییر پاس می‌شوند و ۷ آزمون جدید برای مخازن، قواعد تأیید پرداخت
+و منوی اصلی اضافه کردیم؛ در مجموع \textbf{۴۹ آزمون موفق}. برنامه را با داده نمونه برای هر دو نقش مشتری
+و مدیر هم اجرا و بررسی کردیم.
+\end{verdict}
+
+%%=============================================================================
+\subsection*{۱۱. مدیریت نسخه و همکاری تیمی}
+%%=============================================================================
+مخزن پروژه در \en{GitHub} است و هر دو عضو به آن دسترسی داریم. کد فاز ۱ را در \en{Commit} اولیه
+اضافه کردیم و تاریخچه این فاز از آن شروع می‌شود.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.22\textwidth} p{0.72\textwidth}@{}}
+\toprule
+\textbf{شاخه} & \textbf{کاربرد} \\
+\midrule
+\lr{\texttt{main}} & نسخه پایدار و نهایی \\
+\lr{\texttt{develop}} & یکپارچه‌سازی کار اعضا \\
+\lr{\texttt{member-1}} & شاخه شخصی کیمیا \\
+\lr{\texttt{member-2}} & شاخه شخصی روژان \\
+\lr{\texttt{feature/*}} & یک شاخه برای هر قابلیت، ساخته‌شده از شاخه شخصی \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+هر کدام از ما قابلیت‌ها را در شاخه‌های \lr{\texttt{feature}} پیاده کردیم و با \en{Pull Request} به شاخه
+شخصی خود ادغام کردیم. سپس هر شاخه شخصی با \en{Pull Request} به \lr{\texttt{develop}} رفت و عضو دیگر آن را
+بازبینی و تأیید کرد. در پایان \lr{\texttt{develop}} را به \lr{\texttt{main}} منتقل کردیم.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{0.14\textwidth} p{0.8\textwidth}@{}}
+\toprule
+\textbf{عضو} & \textbf{شاخه‌های \lr{feature}} \\
+\midrule
+کیمیا & \lr{\texttt{repository-abstractions, payment-verification, architecture-docs}} \\
+روژان & \lr{\texttt{access-guard, menu-options, uml-diagrams}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+پیام‌های \en{Commit} از قالب \code{<type>: <short summary>} پیروی می‌کنند؛ نمونه‌ها:
+\begin{latin}
+\begin{verbatim}
+init: add phase 1 online shop project
+refactor: add repository interfaces for the service layer
+refactor: replace repository inheritance with composition
+refactor: add payment verification rules
+refactor: split AuthService into Authenticator and AccessGuard
+refactor: build main menus from menu options
+docs: add class diagrams
+chore: add jar manifest, LaTeX ignores and phase 2 banner
+\end{verbatim}
+\end{latin}
+
+\end{document}

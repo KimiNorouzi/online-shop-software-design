@@ -1,0 +1,78 @@
+// UML object diagram: snapshot of the running shop after the sample data is loaded
+// (SampleDataLoader) - customer Kimia Norouzi has bought and reviewed "Clean Code".
+// Every value below was read from the running program.
+digraph ObjectDiagram {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=11, nodesep=0.3, ranksep=0.7,
+         label=<<b>Object Diagram - state after Kimia's paid order O-1001</b>>, labelloc=t, newrank=true];
+  node [shape=plain, fontname="DejaVu Sans", fontsize=9];
+  edge [fontname="DejaVu Sans", fontsize=8, arrowhead=none, color="#444444"];
+
+  subgraph cluster_services {
+    label=<<i>service objects (wired by ApplicationContext)</i>>; style="rounded,dashed"; color="#9a9a9a";
+    paymentService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><b><u>paymentService : PaymentService</u></b></td></tr></table>>];
+    verifier [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><b><u>verifier : PaymentVerifier</u></b></td></tr><tr><td align="left" border="1" sides="t">rules = [r1, r2, r3, r4]</td></tr></table>>];
+    r1 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><u>r1 : GatewayApprovalRule</u></td></tr></table>>];
+    r2 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><u>r2 : AmountMatchesRule</u></td></tr></table>>];
+    r3 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><u>r3 : OrderPayableRule</u></td></tr></table>>];
+    r4 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><u>r4 : StockAvailableRule</u></td></tr></table>>];
+    ledger [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><b><u>ledger : StockLedger</u></b></td></tr></table>>];
+    auth [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><b><u>authService : AuthService</u></b></td></tr><tr><td align="left" border="1" sides="t">used through «interface» AccessGuard</td></tr></table>>];
+    gateway [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><b><u>gateway : SimulatedPaymentGateway</u></b></td></tr></table>>];
+    orders [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><u>orders : InMemoryOrderRepository</u></td></tr></table>>];
+    payments [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><u>payments : InMemoryPaymentRepository</u></td></tr></table>>];
+    products [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><u>products : InMemoryProductRepository</u></td></tr></table>>];
+    stockLog [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><u>stockLog : InMemoryStockChangeLog</u></td></tr></table>>];
+  }
+
+  subgraph cluster_domain {
+    label=<<i>domain objects (held by the repositories)</i>>; style="rounded,dashed"; color="#9a9a9a";
+    kimia [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><b><u>kimia : User</u></b></td></tr><tr><td align="left" balign="left" border="1" sides="t">id = U-1002<br/>fullName = "Kimia Norouzi"<br/>email = kimia@example.com<br/>phone = 09120001122<br/>role = CUSTOMER<br/>defaultAddressId = A-1001</td></tr></table>>];
+    home [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><b><u>home : Address</u></b></td></tr><tr><td align="left" balign="left" border="1" sides="t">id = A-1001</td></tr></table>>];
+    homeDetails [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE"><tr><td><b><u>homeDetails : AddressDetails</u></b></td></tr><tr><td align="left" balign="left" border="1" sides="t">title = "Home"<br/>city = "Tehran"<br/>street = "No. 12, Hafez St., Unit 3"<br/>postalCode = 1591634311</td></tr></table>>];
+    cart [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><b><u>cart : ShoppingCart</u></b></td></tr><tr><td align="left" balign="left" border="1" sides="t">owner = U-1002<br/>items = { } (emptied by checkout)</td></tr></table>>];
+    order [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><b><u>o1001 : Order</u></b></td></tr><tr><td align="left" balign="left" border="1" sides="t">id = O-1001<br/>customerId = U-1002<br/>status = PAID<br/>total = 1,450,000 Toman</td></tr></table>>];
+    line [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE"><tr><td><b><u>line1 : OrderLine</u></b></td></tr><tr><td align="left" balign="left" border="1" sides="t">productId = P-1006<br/>productName = "Clean Code"<br/>unitPrice = 1,450,000 Toman<br/>quantity = 1</td></tr></table>>];
+    shipTo [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE"><tr><td><b><u>shippingAddress : AddressDetails</u></b></td></tr><tr><td align="left" balign="left" border="1" sides="t">copy of homeDetails taken at checkout</td></tr></table>>];
+    payment [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><b><u>pay1001 : Payment</u></b></td></tr><tr><td align="left" balign="left" border="1" sides="t">id = PAY-1001<br/>orderId = O-1001<br/>amount = 1,450,000 Toman<br/>status = SUCCEEDED<br/>trackingCode = ********2934 (masked)</td></tr></table>>];
+    product [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><b><u>cleanCode : Product</u></b></td></tr><tr><td align="left" balign="left" border="1" sides="t">id = P-1006<br/>price = 1,450,000 Toman<br/>stock = 19<br/>unitsSold = 1<br/>active = true</td></tr></table>>];
+    pdetails [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE"><tr><td><b><u>: ProductDetails</u></b></td></tr><tr><td align="left" balign="left" border="1" sides="t">name = "Clean Code"<br/>brand = "Prentice Hall"</td></tr></table>>];
+    ratings [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE"><tr><td><b><u>: RatingSummary</u></b></td></tr><tr><td align="left" balign="left" border="1" sides="t">count = 1<br/>total = 5</td></tr></table>>];
+    books [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><b><u>books : Category</u></b></td></tr><tr><td align="left" balign="left" border="1" sides="t">id = C-1003<br/>name = "Books"<br/>active = true</td></tr></table>>];
+    review [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7"><tr><td><b><u>r1001 : Review</u></b></td></tr><tr><td align="left" balign="left" border="1" sides="t">id = R-1001<br/>authorName = "Kimia N."<br/>rating = 5<br/>comment = "Clear examples and very<br/>  practical advice."</td></tr></table>>];
+    change [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE"><tr><td><b><u>: StockChange</u></b></td></tr><tr><td align="left" balign="left" border="1" sides="t">productId = P-1006<br/>previousStock = 20<br/>newStock = 19<br/>reason = ORDER_PAYMENT<br/>changedBy = null</td></tr></table>>];
+  }
+
+  // links between service objects
+  paymentService -> verifier [label="verifier"];
+  verifier -> r1; verifier -> r2; verifier -> r3; verifier -> r4;
+  r4 -> products [label="products"];
+  paymentService -> ledger [label="stockLedger"];
+  ledger -> stockLog [label="log"];
+  paymentService -> auth [label="auth"];
+  paymentService -> gateway [label="gateway"];
+  paymentService -> orders [label="orders"];
+  paymentService -> payments [label="payments"];
+  paymentService -> products [label="products"];
+
+  // repositories hold the domain objects
+  orders -> order [style=dashed, label="holds"];
+  payments -> payment [style=dashed, label="holds"];
+  products -> product [style=dashed, label="holds"];
+  stockLog -> change [style=dashed, label="holds"];
+
+  // links between domain objects
+  kimia -> home [label="addresses", dir=back, arrowtail=diamond];
+  home -> homeDetails [label="details", dir=back, arrowtail=diamond];
+  cart -> kimia [label="owner"];
+  order -> kimia [label="customerId"];
+  order -> line [label="lines", dir=back, arrowtail=diamond];
+  order -> shipTo [label="shippingAddress", dir=back, arrowtail=diamond];
+  line -> product [label="productId"];
+  payment -> order [label="orderId"];
+  product -> pdetails [label="details", dir=back, arrowtail=diamond];
+  product -> ratings [label="ratings", dir=back, arrowtail=diamond];
+  product -> books [label="categoryId"];
+  review -> product [label="productId"];
+  review -> kimia [label="authorId"];
+  change -> product [label="productId"];
+}

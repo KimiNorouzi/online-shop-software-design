@@ -1,0 +1,172 @@
+digraph G {
+	graph [fontname="DejaVu Sans",
+		fontsize=11,
+		label=<<b>Class Diagram 3 - Payment, verification rules and stock</b>>,
+		labelloc=t,
+		newrank=true,
+		nodesep=0.35,
+		rankdir=LR,
+		ranksep=0.6,
+		splines=true
+	];
+	node [fontname="DejaVu Sans",
+		fontsize=9,
+		shape=plain
+	];
+	edge [color="#444444",
+		fontname="DejaVu Sans",
+		fontsize=8
+	];
+	subgraph cluster_0 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_AccessGuard	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>AccessGuard</i></b></td></tr></table>>];
+		org_example_service_InventoryService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InventoryService</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- auth: AccessGuard<br/>- products: ProductRepository<br/>- stockLedger: StockLedger</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» InventoryService(auth: AccessGuard, <br/>&#160;&#160;&#160;&#160;products: ProductRepository, stockLedger: StockLedger)<br/>+ adjustStock(managerToken: SessionToken, productId: ProductId, <br/>&#160;&#160;&#160;&#160;delta: int): Product<br/>+ stockHistory(managerToken: SessionToken, <br/>&#160;&#160;&#160;&#160;productId: ProductId): List&lt;StockChange&gt;<br/>+ stockOverview(managerToken: SessionToken): List&lt;Product&gt;</td></tr></table>>];
+		org_example_service_PaymentService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>PaymentService</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>- SUPERSEDED: String</u><br/>- auth: AccessGuard<br/>- orders: OrderRepository<br/>- payments: PaymentRepository<br/>- products: ProductRepository<br/>- stockLedger: StockLedger<br/>- verifier: PaymentVerifier<br/>- gateway: PaymentGateway<br/>- ids: IdGenerator<br/>- clock: Clock</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» PaymentService(auth: AccessGuard, <br/>&#160;&#160;&#160;&#160;orders: OrderRepository, payments: PaymentRepository, <br/>&#160;&#160;&#160;&#160;products: ProductRepository, stockLedger: StockLedger, <br/>&#160;&#160;&#160;&#160;verifier: PaymentVerifier, gateway: PaymentGateway, <br/>&#160;&#160;&#160;&#160;ids: IdGenerator, clock: Clock)<br/>+ completePayment(callback: GatewayCallback): Payment<br/>+ payOrder(token: SessionToken, orderId: OrderId, <br/>&#160;&#160;&#160;&#160;customerAction: GatewayAction): Payment<br/>+ paymentsOf(token: SessionToken, <br/>&#160;&#160;&#160;&#160;orderId: OrderId): List&lt;Payment&gt;<br/>+ startPayment(token: SessionToken, <br/>&#160;&#160;&#160;&#160;orderId: OrderId): PaymentRequest<br/>- abandonPendingAttempts(orderId: OrderId): void<br/>- now(): LocalDateTime<br/>- sellLine(line: OrderLine): void</td></tr></table>>];
+		org_example_service_ProductAdminService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ProductAdminService</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- auth: AccessGuard<br/>- products: ProductRepository<br/>- categories: CategoryRepository<br/>- stockLedger: StockLedger<br/>- ids: IdGenerator<br/>- clock: Clock</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» ProductAdminService(auth: AccessGuard, <br/>&#160;&#160;&#160;&#160;products: ProductRepository, categories: CategoryRepository, <br/>&#160;&#160;&#160;&#160;stockLedger: StockLedger, ids: IdGenerator, clock: Clock)<br/>+ activateProduct(managerToken: SessionToken, <br/>&#160;&#160;&#160;&#160;productId: ProductId): Product<br/>+ createCategory(managerToken: SessionToken, name: String, <br/>&#160;&#160;&#160;&#160;description: String): Category<br/>+ createProduct(managerToken: SessionToken, <br/>&#160;&#160;&#160;&#160;details: ProductDetails, price: Money, initialStock: Stock, <br/>&#160;&#160;&#160;&#160;categoryId: CategoryId): Product<br/>+ deactivateProduct(managerToken: SessionToken, <br/>&#160;&#160;&#160;&#160;productId: ProductId): Product<br/>+ editProduct(managerToken: SessionToken, productId: ProductId, <br/>&#160;&#160;&#160;&#160;details: ProductDetails, price: Money, categoryId: CategoryId, <br/>&#160;&#160;&#160;&#160;stock: Stock): Product<br/>+ findProduct(managerToken: SessionToken, <br/>&#160;&#160;&#160;&#160;productId: ProductId): Product<br/>+ listAllCategories(managerToken: SessionToken): List&lt;Category&gt;<br/>+ listAllProducts(managerToken: SessionToken): List&lt;Product&gt;<br/>- now(): LocalDateTime<br/>- requireCategory(categoryId: CategoryId): void<br/>- requireProduct(productId: ProductId): Product</td></tr></table>>];
+		org_example_service_StockLedger	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>StockLedger</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- log: StockChangeLog<br/>- clock: Clock</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» StockLedger(log: StockChangeLog, clock: Clock)<br/>+ adjust(product: Product, delta: int, manager: UserId): void<br/>+ historyOf(productId: ProductId): List&lt;StockChange&gt;<br/>+ recordInitialStock(product: Product, manager: UserId): void<br/>+ replace(product: Product, newStock: Stock, <br/>&#160;&#160;&#160;&#160;manager: UserId): void<br/>+ sell(product: Product, quantity: Quantity): void<br/>- record(productId: ProductId, before: Stock, after: Stock, <br/>&#160;&#160;&#160;&#160;reason: StockChangeReason, manager: UserId): void</td></tr></table>>];
+	}
+	subgraph cluster_1 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service.payment</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_payment_GatewayAction	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3EEFA" color="#555555"><tr><td><font point-size="8">«enumeration»</font><br/><b>GatewayAction</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">CONFIRM<br/>CANCEL<br/>DECLINED_BY_BANK</td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_service_payment_GatewayCallback	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>GatewayCallback</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- paymentId: PaymentId<br/>- successful: boolean<br/>- paidAmount: Money<br/>- trackingCode: String<br/>- message: String</td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_service_payment_PaymentGateway	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>PaymentGateway</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ process(request: PaymentRequest, <br/>&#160;&#160;&#160;&#160;customerAction: GatewayAction): GatewayCallback</td></tr></table>>];
+		org_example_service_payment_PaymentRequest	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>PaymentRequest</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- paymentId: PaymentId<br/>- orderId: OrderId<br/>- amount: Money</td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_service_payment_SimulatedPaymentGateway	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>SimulatedPaymentGateway</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>- TRACKING_CODE_DIGITS: int</u><br/>- codes: CodeGenerator</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» SimulatedPaymentGateway()<br/>+ «create» SimulatedPaymentGateway(codes: CodeGenerator)<br/>+ process(request: PaymentRequest, <br/>&#160;&#160;&#160;&#160;customerAction: GatewayAction): GatewayCallback</td></tr></table>>];
+	}
+	subgraph cluster_2 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service.payment.verification</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_payment_verification_AmountMatchesRule	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>AmountMatchesRule</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» AmountMatchesRule()<br/>+ check(callback: GatewayCallback, payment: Payment, <br/>&#160;&#160;&#160;&#160;order: Order): Optional&lt;String&gt;</td></tr></table>>];
+		org_example_service_payment_verification_GatewayApprovalRule	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>GatewayApprovalRule</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» GatewayApprovalRule()<br/>+ check(callback: GatewayCallback, payment: Payment, <br/>&#160;&#160;&#160;&#160;order: Order): Optional&lt;String&gt;</td></tr></table>>];
+		org_example_service_payment_verification_OrderPayableRule	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>OrderPayableRule</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» OrderPayableRule()<br/>+ check(callback: GatewayCallback, payment: Payment, <br/>&#160;&#160;&#160;&#160;order: Order): Optional&lt;String&gt;</td></tr></table>>];
+		org_example_service_payment_verification_PaymentVerificationRule	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>PaymentVerificationRule</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ check(callback: GatewayCallback, payment: Payment, <br/>&#160;&#160;&#160;&#160;order: Order): Optional&lt;String&gt;</td></tr></table>>];
+		org_example_service_payment_verification_PaymentVerifier	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>PaymentVerifier</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- rules: List&lt;PaymentVerificationRule&gt;</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» PaymentVerifier(rules: List&lt;PaymentVerificationRule&gt;)<br/>+ findRejection(callback: GatewayCallback, payment: Payment, <br/>&#160;&#160;&#160;&#160;order: Order): Optional&lt;String&gt;<br/><u>+ withDefaultRules(products: ProductRepository): PaymentVerifier</u></td></tr></table>>];
+		org_example_service_payment_verification_StockAvailableRule	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>StockAvailableRule</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- products: ProductRepository</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» StockAvailableRule(products: ProductRepository)<br/>+ check(callback: GatewayCallback, payment: Payment, <br/>&#160;&#160;&#160;&#160;order: Order): Optional&lt;String&gt;<br/>- isCovered(line: OrderLine): boolean</td></tr></table>>];
+	}
+	subgraph cluster_3 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service.repository</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_repository_CategoryRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>CategoryRepository</i></b></td></tr></table>>];
+		org_example_service_repository_IdGenerator	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>IdGenerator</i></b></td></tr></table>>];
+		org_example_service_repository_OrderRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>OrderRepository</i></b></td></tr></table>>];
+		org_example_service_repository_PaymentRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>PaymentRepository</i></b></td></tr></table>>];
+		org_example_service_repository_ProductRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>ProductRepository</i></b></td></tr></table>>];
+		org_example_service_repository_StockChangeLog	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>StockChangeLog</i></b></td></tr></table>>];
+	}
+	org_example_service_InventoryService -> org_example_service_AccessGuard	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" auth"];
+	org_example_service_InventoryService -> org_example_service_StockLedger	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" stockLedger"];
+	org_example_service_InventoryService -> org_example_service_repository_ProductRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" products"];
+	org_example_service_PaymentService -> org_example_service_AccessGuard	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" auth"];
+	org_example_service_PaymentService -> org_example_service_StockLedger	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" stockLedger"];
+	org_example_service_PaymentService -> org_example_service_payment_PaymentGateway	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" gateway"];
+	org_example_service_PaymentService -> org_example_service_payment_verification_PaymentVerifier	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" verifier",
+		minlen=1];
+	org_example_service_PaymentService -> org_example_service_repository_IdGenerator	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" ids"];
+	org_example_service_PaymentService -> org_example_service_repository_OrderRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" orders",
+		minlen=2];
+	org_example_service_PaymentService -> org_example_service_repository_PaymentRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" payments",
+		minlen=3];
+	org_example_service_PaymentService -> org_example_service_repository_ProductRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" products"];
+	org_example_service_ProductAdminService -> org_example_service_AccessGuard	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" auth"];
+	org_example_service_ProductAdminService -> org_example_service_StockLedger	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" stockLedger"];
+	org_example_service_ProductAdminService -> org_example_service_repository_CategoryRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" categories",
+		minlen=1];
+	org_example_service_ProductAdminService -> org_example_service_repository_IdGenerator	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" ids"];
+	org_example_service_ProductAdminService -> org_example_service_repository_ProductRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" products"];
+	org_example_service_StockLedger -> org_example_service_repository_StockChangeLog	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" log",
+		minlen=1];
+	org_example_service_payment_GatewayAction -> org_example_service_payment_GatewayCallback	[style=invis];
+	org_example_service_payment_GatewayCallback -> org_example_service_payment_PaymentRequest	[style=invis];
+	org_example_service_payment_SimulatedPaymentGateway -> org_example_service_payment_PaymentGateway	[arrowhead=onormal,
+		arrowsize=1.1,
+		minlen=1,
+		style=dashed];
+	org_example_service_payment_verification_AmountMatchesRule -> org_example_service_payment_verification_PaymentVerificationRule	[arrowhead=onormal,
+		arrowsize=1.1,
+		minlen=1,
+		style=dashed];
+	org_example_service_payment_verification_GatewayApprovalRule -> org_example_service_payment_verification_PaymentVerificationRule	[arrowhead=onormal,
+		arrowsize=1.1,
+		minlen=2,
+		style=dashed];
+	org_example_service_payment_verification_OrderPayableRule -> org_example_service_payment_verification_PaymentVerificationRule	[arrowhead=onormal,
+		arrowsize=1.1,
+		minlen=3,
+		style=dashed];
+	org_example_service_payment_verification_PaymentVerifier -> org_example_service_payment_verification_PaymentVerificationRule	[arrowhead=vee,
+		constraint=true,
+		headlabel="*",
+		label=" rules"];
+	org_example_service_payment_verification_StockAvailableRule -> org_example_service_payment_verification_PaymentVerificationRule	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_payment_verification_StockAvailableRule -> org_example_service_repository_ProductRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" products"];
+}
