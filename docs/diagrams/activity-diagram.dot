@@ -1,0 +1,83 @@
+// UML activity diagram: "check out the cart and pay" (user stories 20-25)
+// Lanes follow the refactored code: CartMenu/CheckoutMenu/PaymentPrompt (CLI),
+// CheckoutService, PaymentService with PaymentVerifier and StockLedger, PaymentGateway.
+digraph Activity {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=11, nodesep=0.35, ranksep=0.32, newrank=true,
+         label=<<b>Activity Diagram - check out the cart and pay for the order</b>>, labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=9, shape=box, style="rounded,filled", fillcolor="#FFF8E7", color="#555555"];
+  edge [fontname="DejaVu Sans", fontsize=8, color="#444444", arrowsize=0.7];
+
+  subgraph cluster_customer {
+    label=<<b>Customer (CLI: CartMenu, CheckoutMenu, PaymentPrompt)</b>>; style="filled"; fillcolor="#F7F9FC"; color="#9a9a9a";
+    start [shape=circle, style=filled, fillcolor=black, label="", width=0.22];
+    openCart [label="Open \"My cart\"\nand choose \"Checkout\""];
+    chooseAddr [label="Choose a shipping address\nfrom the address book"];
+    addAddr [label="Add a new address"];
+    review [label="Review lines, address\nand final amount"];
+    confirm [shape=diamond, style=filled, fillcolor="#FFFFFF", label="place\norder?", fontsize=8];
+    act [label="Choose an action on the\nbank page (confirm / cancel)"];
+    showFail [label="See \"Payment failed\";\norder stays AWAITING_PAYMENT"];
+    showOk [label="See tracking code;\norder is PAID"];
+    showErr [label="See the error message"];
+    endCancel [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.13];
+    endOk [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.13];
+    endFail [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.13];
+    endErr [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.13];
+  }
+
+  subgraph cluster_checkout {
+    label=<<b>CheckoutService</b>>; style="filled"; fillcolor="#F5FAF5"; color="#9a9a9a";
+    guard1 [label="AccessGuard.requireUser(token)"];
+    empty [shape=diamond, style=filled, fillcolor="#FFFFFF", label="cart\nempty?", fontsize=8];
+    price [label="Price every line from the\ncatalogue (system computes)"];
+    avail1 [shape=diamond, style=filled, fillcolor="#FFFFFF", label="all lines\nin stock?", fontsize=8];
+    draft [label="Create OrderDraft;\npre-select default address"];
+    hasAddr [shape=diamond, style=filled, fillcolor="#FFFFFF", label="has saved\naddress?", fontsize=8];
+    setAddr [label="chooseShippingAddress:\ncopy address into draft"];
+    cancel [label="cancelCheckout:\ndiscard draft, keep cart"];
+    avail2 [shape=diamond, style=filled, fillcolor="#FFFFFF", label="still in\nstock?", fontsize=8];
+    place [label="placeOrder: save Order\n(AWAITING_PAYMENT),\nclear cart, delete draft"];
+  }
+
+  subgraph cluster_payment {
+    label=<<b>PaymentService (+ PaymentVerifier, StockLedger)</b>>; style="filled"; fillcolor="#FBF7F0"; color="#9a9a9a";
+    startPay [label="startPayment: close older pending\nattempts, save PENDING Payment\n(amount = order total)"];
+    verify [label="PaymentVerifier runs rules:\nGatewayApproval, AmountMatches,\nOrderPayable, StockAvailable"];
+    ok [shape=diamond, style=filled, fillcolor="#FFFFFF", label="any rule\nrejects?", fontsize=8];
+    failed [label="payment.markFailed(reason)"];
+    sell [label="StockLedger.sell(line) for each line:\nreduce stock + log ORDER_PAYMENT"];
+    succeed [label="payment.markSucceeded(trackingCode)"];
+    paid [label="order.markPaid()"];
+  }
+
+  subgraph cluster_gateway {
+    label=<<b>PaymentGateway (simulated bank)</b>>; style="filled"; fillcolor="#F4F0FA"; color="#9a9a9a";
+    process [label="process(request, action)\n-> GatewayCallback"];
+  }
+
+  start -> openCart -> guard1 -> empty;
+  empty -> showErr [xlabel="[yes]"];
+  empty -> price [label="[no]"];
+  price -> avail1;
+  avail1 -> showErr [xlabel="[no]"];
+  avail1 -> draft [label="[yes]"];
+  draft -> hasAddr;
+  hasAddr -> chooseAddr [headlabel="[yes]", labeldistance=3.5, labelangle=20];
+  hasAddr -> addAddr [headlabel="[no]", labeldistance=2.5, labelangle=-30];
+  chooseAddr -> addAddr [style=dashed, label=" or \"Add a new address\"", constraint=false];
+  chooseAddr -> setAddr;
+  addAddr -> setAddr;
+  setAddr -> review -> confirm;
+  confirm -> cancel [xlabel="[no]"];
+  cancel -> endCancel;
+  confirm -> avail2 [label="[yes]"];
+  avail2 -> showErr [xlabel="[no]"];
+  avail2 -> place [label="[yes]"];
+  showErr -> endErr;
+  place -> act;
+  act -> startPay -> process -> verify -> ok;
+  ok -> failed [label="[yes]"];
+  failed -> showFail -> endFail;
+  ok -> sell [label="[no]"];
+  sell -> succeed -> paid -> showOk -> endOk;
+}
