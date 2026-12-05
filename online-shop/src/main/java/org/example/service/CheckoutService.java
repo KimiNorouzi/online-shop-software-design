@@ -9,7 +9,6 @@ import java.util.Objects;
 import org.example.model.cart.CartItem;
 import org.example.model.cart.ShoppingCart;
 import org.example.model.catalog.Product;
-import org.example.model.catalog.ProductId;
 import org.example.model.common.DomainException;
 import org.example.model.order.Order;
 import org.example.model.order.OrderDraft;
@@ -20,9 +19,11 @@ import org.example.model.user.SessionToken;
 import org.example.model.user.User;
 import org.example.model.user.UserId;
 import org.example.service.exception.NotFoundException;
-import org.example.service.storage.IdGenerator;
-import org.example.service.storage.InMemoryRepository;
-import org.example.service.storage.OrderRepository;
+import org.example.service.repository.CartRepository;
+import org.example.service.repository.IdGenerator;
+import org.example.service.repository.OrderDraftRepository;
+import org.example.service.repository.OrderRepository;
+import org.example.service.repository.ProductRepository;
 
 /**
  * Turns the cart of the logged-in customer into an order.
@@ -34,16 +35,16 @@ import org.example.service.storage.OrderRepository;
 public class CheckoutService {
 
     private final AuthService auth;
-    private final InMemoryRepository<UserId, ShoppingCart> carts;
-    private final InMemoryRepository<ProductId, Product> products;
-    private final InMemoryRepository<UserId, OrderDraft> drafts;
+    private final CartRepository carts;
+    private final ProductRepository products;
+    private final OrderDraftRepository drafts;
     private final OrderRepository orders;
     private final IdGenerator ids;
     private final Clock clock;
 
-    public CheckoutService(AuthService auth, InMemoryRepository<UserId, ShoppingCart> carts,
-            InMemoryRepository<ProductId, Product> products,
-            InMemoryRepository<UserId, OrderDraft> drafts, OrderRepository orders,
+    public CheckoutService(AuthService auth, CartRepository carts,
+            ProductRepository products,
+            OrderDraftRepository drafts, OrderRepository orders,
             IdGenerator ids, Clock clock) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.carts = Objects.requireNonNull(carts, "carts");

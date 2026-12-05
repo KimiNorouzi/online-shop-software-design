@@ -19,10 +19,10 @@ import org.example.service.dto.RegistrationRequest;
 import org.example.service.exception.ConflictException;
 import org.example.service.exception.NotFoundException;
 import org.example.service.notification.NotificationOutbox;
+import org.example.service.repository.IdGenerator;
+import org.example.service.repository.ResetCodeRepository;
+import org.example.service.repository.UserRepository;
 import org.example.service.security.PasswordHasher;
-import org.example.service.storage.IdGenerator;
-import org.example.service.storage.InMemoryRepository;
-import org.example.service.storage.UserRepository;
 
 /**
  * Creates accounts and lets customers recover a forgotten password.
@@ -35,7 +35,7 @@ public class AccountService {
     private static final int RESET_CODE_DIGITS = 6;
 
     private final UserRepository users;
-    private final InMemoryRepository<UserId, PasswordResetCode> resetCodes;
+    private final ResetCodeRepository resetCodes;
     private final PasswordHasher passwordHasher;
     private final NotificationOutbox outbox;
     private final IdGenerator ids;
@@ -43,7 +43,7 @@ public class AccountService {
     private final SecureRandom random = new SecureRandom();
 
     public AccountService(UserRepository users,
-            InMemoryRepository<UserId, PasswordResetCode> resetCodes,
+            ResetCodeRepository resetCodes,
             PasswordHasher passwordHasher, NotificationOutbox outbox, IdGenerator ids,
             Clock clock) {
         this.users = Objects.requireNonNull(users, "users");

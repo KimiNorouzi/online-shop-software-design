@@ -14,8 +14,9 @@ import org.example.model.catalog.SortOption;
 import org.example.service.dto.ProductPage;
 import org.example.service.dto.ReviewView;
 import org.example.service.exception.NotFoundException;
-import org.example.service.storage.InMemoryRepository;
-import org.example.service.storage.ReviewRepository;
+import org.example.service.repository.CategoryRepository;
+import org.example.service.repository.ProductRepository;
+import org.example.service.repository.ReviewRepository;
 
 /**
  * The read side of the store front: browsing, searching, filtering and sorting products and
@@ -26,12 +27,12 @@ import org.example.service.storage.ReviewRepository;
  */
 public class CatalogService {
 
-    private final InMemoryRepository<ProductId, Product> products;
-    private final InMemoryRepository<CategoryId, Category> categories;
+    private final ProductRepository products;
+    private final CategoryRepository categories;
     private final ReviewRepository reviews;
 
-    public CatalogService(InMemoryRepository<ProductId, Product> products,
-            InMemoryRepository<CategoryId, Category> categories, ReviewRepository reviews) {
+    public CatalogService(ProductRepository products,
+            CategoryRepository categories, ReviewRepository reviews) {
         this.products = Objects.requireNonNull(products, "products");
         this.categories = Objects.requireNonNull(categories, "categories");
         this.reviews = Objects.requireNonNull(reviews, "reviews");
@@ -39,7 +40,7 @@ public class CatalogService {
 
     /** Returns every active product in the requested order. */
     public List<Product> listProducts(SortOption sort) {
-        return products.findAll(Product::isActive).stream()
+        return products.findActive().stream()
                 .sorted(sort.comparator())
                 .toList();
     }
@@ -71,7 +72,7 @@ public class CatalogService {
     public List<Product> search(SearchQuery query, ProductFilter filter, SortOption sort) {
         ProductFilter conditions = filter == null ? ProductFilter.none() : filter;
         conditions.category().ifPresent(this::requireActiveCategory);
-        return products.findAll(Product::isActive).stream()
+        return products.findActive().stream()
                 .filter(product -> query == null || query.matches(product))
                 .filter(conditions::matches)
                 .sorted(sort.comparator())
@@ -80,7 +81,7 @@ public class CatalogService {
 
     /** Returns the active categories ordered by name. */
     public List<Category> listCategories() {
-        return categories.findAll(Category::isActive).stream()
+        return categories.findActive().stream()
                 .sorted(Comparator.comparing(Category::name))
                 .toList();
     }
@@ -98,7 +99,7 @@ public class CatalogService {
 
     /** Returns the distinct brands of active products, alphabetically. */
     public List<String> listBrands() {
-        return products.findAll(Product::isActive).stream()
+        return products.findActive().stream()
                 .map(product -> product.details().brand())
                 .distinct()
                 .sorted()

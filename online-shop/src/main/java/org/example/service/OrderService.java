@@ -13,9 +13,9 @@ import org.example.model.user.SessionToken;
 import org.example.model.user.User;
 import org.example.service.dto.ManagedOrderView;
 import org.example.service.exception.NotFoundException;
-import org.example.service.storage.OrderRepository;
-import org.example.service.storage.PaymentRepository;
-import org.example.service.storage.UserRepository;
+import org.example.service.repository.OrderRepository;
+import org.example.service.repository.PaymentRepository;
+import org.example.service.repository.UserRepository;
 
 /**
  * Shows orders to their customers and lets managers follow and advance all orders.

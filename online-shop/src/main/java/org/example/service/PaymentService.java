@@ -4,12 +4,9 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import org.example.model.catalog.Product;
-import org.example.model.catalog.ProductId;
-import org.example.model.catalog.Stock;
-import org.example.model.catalog.StockChange;
-import org.example.model.catalog.StockChangeReason;
 import org.example.model.common.DomainException;
 import org.example.model.order.Order;
 import org.example.model.order.OrderId;
@@ -24,19 +21,20 @@ import org.example.service.payment.GatewayAction;
 import org.example.service.payment.GatewayCallback;
 import org.example.service.payment.PaymentGateway;
 import org.example.service.payment.PaymentRequest;
-import org.example.service.storage.IdGenerator;
-import org.example.service.storage.InMemoryRepository;
-import org.example.service.storage.OrderRepository;
-import org.example.service.storage.PaymentRepository;
-import org.example.service.storage.StockChangeLog;
+import org.example.service.payment.verification.PaymentVerifier;
+import org.example.service.repository.IdGenerator;
+import org.example.service.repository.OrderRepository;
+import org.example.service.repository.PaymentRepository;
+import org.example.service.repository.ProductRepository;
 
 /**
  * Pays orders through the payment gateway and verifies what the gateway reports.
  *
  * <p>Covers user stories 23 (pay), 24 (failed payment) and 25 (payment verification). An
  * order becomes PAID only after the gateway's report has been checked against the store's
- * own records: the attempt must still be pending, the amount must equal the order total and
- * the order must still be payable.
+ * own records. The individual checks are {@link
+ * org.example.service.payment.verification.PaymentVerificationRule}s run by a
+ * {@link PaymentVerifier}; this class only coordinates the payment use case.
  */
 public class PaymentService {
 
@@ -45,20 +43,22 @@ public class PaymentService {
     private final AuthService auth;
     private final OrderRepository orders;
     private final PaymentRepository payments;
-    private final InMemoryRepository<ProductId, Product> products;
-    private final StockChangeLog stockLog;
+    private final ProductRepository products;
+    private final StockLedger stockLedger;
+    private final PaymentVerifier verifier;
     private final PaymentGateway gateway;
     private final IdGenerator ids;
     private final Clock clock;
 
     public PaymentService(AuthService auth, OrderRepository orders, PaymentRepository payments,
-            InMemoryRepository<ProductId, Product> products, StockChangeLog stockLog,
-            PaymentGateway gateway, IdGenerator ids, Clock clock) {
+            ProductRepository products, StockLedger stockLedger,
+            PaymentVerifier verifier, PaymentGateway gateway, IdGenerator ids, Clock clock) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.orders = Objects.requireNonNull(orders, "orders");
         this.payments = Objects.requireNonNull(payments, "payments");
         this.products = Objects.requireNonNull(products, "products");
-        this.stockLog = Objects.requireNonNull(stockLog, "stockLog");
+        this.stockLedger = Objects.requireNonNull(stockLedger, "stockLedger");
+        this.verifier = Objects.requireNonNull(verifier, "verifier");
         this.gateway = Objects.requireNonNull(gateway, "gateway");
         this.ids = Objects.requireNonNull(ids, "ids");
         this.clock = Objects.requireNonNull(clock, "clock");
@@ -133,9 +133,9 @@ public class PaymentService {
         }
         Order order = orders.findById(payment.orderId()).orElseThrow(
                 () -> new NotFoundException("Order " + payment.orderId() + " was not found."));
-        String rejection = findRejectionReason(callback, payment, order);
-        if (rejection != null) {
-            payment.markFailed(rejection, now());
+        Optional<String> rejection = verifier.findRejection(callback, payment, order);
+        if (rejection.isPresent()) {
+            payment.markFailed(rejection.get(), now());
             return payment;
         }
         order.lines().forEach(this::sellLine);
@@ -153,34 +153,9 @@ public class PaymentService {
         return payments.findByOrder(orderId);
     }
 
-    private String findRejectionReason(GatewayCallback callback, Payment payment, Order order) {
-        if (!callback.successful()) {
-            return callback.message();
-        }
-        if (!callback.paidAmount().equals(payment.amount())
-                || !payment.amount().equals(order.total())) {
-            return "The paid amount does not match the order total.";
-        }
-        if (!order.isPayable()) {
-            return "The order is no longer waiting for payment.";
-        }
-        for (OrderLine line : order.lines()) {
-            boolean covered = products.findById(line.productId())
-                    .map(product -> product.canSupply(line.quantity()))
-                    .orElse(false);
-            if (!covered) {
-                return line.productName() + " is out of stock.";
-            }
-        }
-        return null;
-    }
-
     private void sellLine(OrderLine line) {
         Product product = products.findById(line.productId()).orElseThrow();
-        Stock before = product.stock();
-        product.recordSale(line.quantity());
-        stockLog.record(new StockChange(product.id(), before, product.stock(),
-                StockChangeReason.ORDER_PAYMENT, null, now()));
+        stockLedger.sell(product, line.quantity());
     }
 
     private void abandonPendingAttempts(OrderId orderId) {
