@@ -16,8 +16,8 @@ import org.example.model.common.Quantity;
 import org.example.model.user.SessionToken;
 import org.example.model.user.User;
 import org.example.service.exception.NotFoundException;
-import org.example.service.storage.InMemoryRepository;
-import org.example.service.storage.StockChangeLog;
+import org.example.service.repository.ProductRepository;
+import org.example.service.repository.StockChangeLog;
 
 /**
  * Lets managers inspect and change the warehouse stock.
@@ -28,11 +28,11 @@ import org.example.service.storage.StockChangeLog;
 public class InventoryService {
 
     private final AuthService auth;
-    private final InMemoryRepository<ProductId, Product> products;
+    private final ProductRepository products;
     private final StockChangeLog stockLog;
     private final Clock clock;
 
-    public InventoryService(AuthService auth, InMemoryRepository<ProductId, Product> products,
+    public InventoryService(AuthService auth, ProductRepository products,
             StockChangeLog stockLog, Clock clock) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.products = Objects.requireNonNull(products, "products");

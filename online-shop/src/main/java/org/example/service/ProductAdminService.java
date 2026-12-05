@@ -18,9 +18,10 @@ import org.example.model.common.Money;
 import org.example.model.user.SessionToken;
 import org.example.model.user.User;
 import org.example.service.exception.NotFoundException;
-import org.example.service.storage.IdGenerator;
-import org.example.service.storage.InMemoryRepository;
-import org.example.service.storage.StockChangeLog;
+import org.example.service.repository.CategoryRepository;
+import org.example.service.repository.IdGenerator;
+import org.example.service.repository.ProductRepository;
+import org.example.service.repository.StockChangeLog;
 
 /**
  * The product part of the management panel: categories and products.
@@ -31,14 +32,14 @@ import org.example.service.storage.StockChangeLog;
 public class ProductAdminService {
 
     private final AuthService auth;
-    private final InMemoryRepository<ProductId, Product> products;
-    private final InMemoryRepository<CategoryId, Category> categories;
+    private final ProductRepository products;
+    private final CategoryRepository categories;
     private final StockChangeLog stockLog;
     private final IdGenerator ids;
     private final Clock clock;
 
-    public ProductAdminService(AuthService auth, InMemoryRepository<ProductId, Product> products,
-            InMemoryRepository<CategoryId, Category> categories, StockChangeLog stockLog,
+    public ProductAdminService(AuthService auth, ProductRepository products,
+            CategoryRepository categories, StockChangeLog stockLog,
             IdGenerator ids, Clock clock) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.products = Objects.requireNonNull(products, "products");

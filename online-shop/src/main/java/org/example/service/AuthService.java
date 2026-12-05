@@ -11,9 +11,9 @@ import org.example.model.user.SessionToken;
 import org.example.model.user.User;
 import org.example.service.exception.AccessDeniedException;
 import org.example.service.exception.AuthenticationException;
+import org.example.service.repository.SessionRepository;
+import org.example.service.repository.UserRepository;
 import org.example.service.security.PasswordHasher;
-import org.example.service.storage.InMemoryRepository;
-import org.example.service.storage.UserRepository;
 
 /**
  * Logs users in and out and checks that every protected request comes from an active session.
@@ -28,12 +28,12 @@ public class AuthService {
             "The e-mail/mobile number or password is incorrect.";
 
     private final UserRepository users;
-    private final InMemoryRepository<SessionToken, Session> sessions;
+    private final SessionRepository sessions;
     private final PasswordHasher passwordHasher;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
-    public AuthService(UserRepository users, InMemoryRepository<SessionToken, Session> sessions,
+    public AuthService(UserRepository users, SessionRepository sessions,
             PasswordHasher passwordHasher, Clock clock) {
         this.users = Objects.requireNonNull(users, "users");
         this.sessions = Objects.requireNonNull(sessions, "sessions");

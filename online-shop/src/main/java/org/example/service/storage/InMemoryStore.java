@@ -11,71 +11,58 @@ import java.util.function.Predicate;
 /**
  * Keeps objects of one type in memory, indexed by their identity.
  *
- * <p>This replaces a database in the current phase. Objects are kept in insertion order, so
- * listings are stable. Saving an object whose id already exists replaces the stored one.
+ * <p>This is a storage helper, not a repository: repositories own one store and expose only
+ * the operations their own interface allows (composition instead of inheritance). Objects
+ * are kept in insertion order, so listings are stable. Saving an object whose id already
+ * exists replaces the stored one.
  *
  * @param <I> the identity type
  * @param <T> the stored type
  */
-public class InMemoryRepository<I, T> {
+final class InMemoryStore<I, T> {
 
     private final Map<I, T> records = new LinkedHashMap<>();
     private final Function<T, I> idOf;
 
-    /** Creates an empty repository that reads each object's id with {@code idOf}. */
-    public InMemoryRepository(Function<T, I> idOf) {
+    /** Creates an empty store that reads each object's id with {@code idOf}. */
+    InMemoryStore(Function<T, I> idOf) {
         this.idOf = Objects.requireNonNull(idOf, "idOf");
     }
 
-    /**
-     * Stores an object.
-     *
-     * <p>MODIFIES: this.
-     * EFFECTS: After the call findById(id of record) returns record. Returns record.
-     */
-    public T save(T record) {
+    T save(T record) {
         Objects.requireNonNull(record, "record");
         records.put(idOf.apply(record), record);
         return record;
     }
 
-    public Optional<T> findById(I id) {
+    Optional<T> findById(I id) {
         return Optional.ofNullable(records.get(id));
     }
 
-    public boolean existsById(I id) {
+    boolean existsById(I id) {
         return records.containsKey(id);
     }
 
     /** Returns all stored objects in insertion order, as an unmodifiable snapshot. */
-    public List<T> findAll() {
+    List<T> findAll() {
         return List.copyOf(records.values());
     }
 
     /** Returns the stored objects that satisfy {@code condition}, in insertion order. */
-    public List<T> findAll(Predicate<? super T> condition) {
+    List<T> findAll(Predicate<? super T> condition) {
         return records.values().stream().filter(condition).toList();
     }
 
-    public Optional<T> findFirst(Predicate<? super T> condition) {
+    Optional<T> findFirst(Predicate<? super T> condition) {
         return records.values().stream().filter(condition).findFirst();
     }
 
-    public boolean exists(Predicate<? super T> condition) {
+    boolean exists(Predicate<? super T> condition) {
         return records.values().stream().anyMatch(condition);
     }
 
-    /**
-     * Removes the object with the given id.
-     *
-     * <p>MODIFIES: this.
-     * EFFECTS: Returns true if an object was removed; removing a missing id changes nothing.
-     */
-    public boolean deleteById(I id) {
+    /** Removes the object with the given id; returns true if one was removed. */
+    boolean remove(I id) {
         return records.remove(id) != null;
-    }
-
-    public int count() {
-        return records.size();
     }
 }

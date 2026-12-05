@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Objects;
 
 import org.example.model.catalog.Product;
-import org.example.model.catalog.ProductId;
 import org.example.model.catalog.Stock;
 import org.example.model.catalog.StockChange;
 import org.example.model.catalog.StockChangeReason;
@@ -24,11 +23,11 @@ import org.example.service.payment.GatewayAction;
 import org.example.service.payment.GatewayCallback;
 import org.example.service.payment.PaymentGateway;
 import org.example.service.payment.PaymentRequest;
-import org.example.service.storage.IdGenerator;
-import org.example.service.storage.InMemoryRepository;
-import org.example.service.storage.OrderRepository;
-import org.example.service.storage.PaymentRepository;
-import org.example.service.storage.StockChangeLog;
+import org.example.service.repository.IdGenerator;
+import org.example.service.repository.OrderRepository;
+import org.example.service.repository.PaymentRepository;
+import org.example.service.repository.ProductRepository;
+import org.example.service.repository.StockChangeLog;
 
 /**
  * Pays orders through the payment gateway and verifies what the gateway reports.
@@ -45,14 +44,14 @@ public class PaymentService {
     private final AuthService auth;
     private final OrderRepository orders;
     private final PaymentRepository payments;
-    private final InMemoryRepository<ProductId, Product> products;
+    private final ProductRepository products;
     private final StockChangeLog stockLog;
     private final PaymentGateway gateway;
     private final IdGenerator ids;
     private final Clock clock;
 
     public PaymentService(AuthService auth, OrderRepository orders, PaymentRepository payments,
-            InMemoryRepository<ProductId, Product> products, StockChangeLog stockLog,
+            ProductRepository products, StockChangeLog stockLog,
             PaymentGateway gateway, IdGenerator ids, Clock clock) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.orders = Objects.requireNonNull(orders, "orders");

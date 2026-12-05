@@ -12,8 +12,8 @@ import org.example.model.user.SessionToken;
 import org.example.model.user.User;
 import org.example.model.user.UserProfile;
 import org.example.service.exception.ConflictException;
-import org.example.service.storage.IdGenerator;
-import org.example.service.storage.UserRepository;
+import org.example.service.repository.IdGenerator;
+import org.example.service.repository.UserRepository;
 
 /**
  * Lets a logged-in customer view and edit the profile and manage the address book.
