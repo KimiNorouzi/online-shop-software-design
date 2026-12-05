@@ -22,11 +22,11 @@ import org.example.service.repository.UserRepository;
  */
 public class ProfileService {
 
-    private final AuthService auth;
+    private final AccessGuard auth;
     private final UserRepository users;
     private final IdGenerator ids;
 
-    public ProfileService(AuthService auth, UserRepository users, IdGenerator ids) {
+    public ProfileService(AccessGuard auth, UserRepository users, IdGenerator ids) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.users = Objects.requireNonNull(users, "users");
         this.ids = Objects.requireNonNull(ids, "ids");

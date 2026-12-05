@@ -34,7 +34,7 @@ import org.example.service.repository.ProductRepository;
  */
 public class CheckoutService {
 
-    private final AuthService auth;
+    private final AccessGuard auth;
     private final CartRepository carts;
     private final ProductRepository products;
     private final OrderDraftRepository drafts;
@@ -42,7 +42,7 @@ public class CheckoutService {
     private final IdGenerator ids;
     private final Clock clock;
 
-    public CheckoutService(AuthService auth, CartRepository carts,
+    public CheckoutService(AccessGuard auth, CartRepository carts,
             ProductRepository products,
             OrderDraftRepository drafts, OrderRepository orders,
             IdGenerator ids, Clock clock) {

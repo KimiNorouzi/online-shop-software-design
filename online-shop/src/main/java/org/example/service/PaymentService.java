@@ -40,7 +40,7 @@ public class PaymentService {
 
     private static final String SUPERSEDED = "Replaced by a newer payment attempt.";
 
-    private final AuthService auth;
+    private final AccessGuard auth;
     private final OrderRepository orders;
     private final PaymentRepository payments;
     private final ProductRepository products;
@@ -50,7 +50,7 @@ public class PaymentService {
     private final IdGenerator ids;
     private final Clock clock;
 
-    public PaymentService(AuthService auth, OrderRepository orders, PaymentRepository payments,
+    public PaymentService(AccessGuard auth, OrderRepository orders, PaymentRepository payments,
             ProductRepository products, StockLedger stockLedger,
             PaymentVerifier verifier, PaymentGateway gateway, IdGenerator ids, Clock clock) {
         this.auth = Objects.requireNonNull(auth, "auth");

@@ -26,11 +26,11 @@ import org.example.service.repository.ProductRepository;
  */
 public class CartService {
 
-    private final AuthService auth;
+    private final AccessGuard auth;
     private final CartRepository carts;
     private final ProductRepository products;
 
-    public CartService(AuthService auth, CartRepository carts,
+    public CartService(AccessGuard auth, CartRepository carts,
             ProductRepository products) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.carts = Objects.requireNonNull(carts, "carts");

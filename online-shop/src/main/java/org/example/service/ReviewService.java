@@ -31,14 +31,14 @@ import org.example.service.repository.ReviewRepository;
  */
 public class ReviewService {
 
-    private final AuthService auth;
+    private final AccessGuard auth;
     private final ReviewRepository reviews;
     private final ProductRepository products;
     private final OrderRepository orders;
     private final IdGenerator ids;
     private final Clock clock;
 
-    public ReviewService(AuthService auth, ReviewRepository reviews,
+    public ReviewService(AccessGuard auth, ReviewRepository reviews,
             ProductRepository products, OrderRepository orders,
             IdGenerator ids, Clock clock) {
         this.auth = Objects.requireNonNull(auth, "auth");

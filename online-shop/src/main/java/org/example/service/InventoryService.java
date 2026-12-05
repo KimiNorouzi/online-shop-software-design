@@ -21,11 +21,11 @@ import org.example.service.repository.ProductRepository;
  */
 public class InventoryService {
 
-    private final AuthService auth;
+    private final AccessGuard auth;
     private final ProductRepository products;
     private final StockLedger stockLedger;
 
-    public InventoryService(AuthService auth, ProductRepository products,
+    public InventoryService(AccessGuard auth, ProductRepository products,
             StockLedger stockLedger) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.products = Objects.requireNonNull(products, "products");

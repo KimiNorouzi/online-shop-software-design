@@ -3,18 +3,18 @@ package org.example.cli;
 import java.util.List;
 import java.util.Objects;
 
-import org.example.service.AuthService;
+import org.example.service.Authenticator;
 
 /** The main menu of the management panel. */
 public class ManagerMenu extends Menu {
 
-    private final AuthService auth;
+    private final Authenticator auth;
     private final ManagerProductMenu productMenu;
     private final ManagerInventoryMenu inventoryMenu;
     private final ManagerOrderMenu orderMenu;
     private final CliSession session;
 
-    public ManagerMenu(ConsoleIO io, AuthService auth, ManagerProductMenu productMenu,
+    public ManagerMenu(ConsoleIO io, Authenticator auth, ManagerProductMenu productMenu,
             ManagerInventoryMenu inventoryMenu, ManagerOrderMenu orderMenu,
             CliSession session) {
         super(io);
