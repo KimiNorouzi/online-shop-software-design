@@ -17,6 +17,7 @@ import org.example.service.ReviewService;
 import org.example.service.StockLedger;
 import org.example.service.notification.NotificationOutbox;
 import org.example.service.payment.PaymentGateway;
+import org.example.service.payment.verification.PaymentVerifier;
 import org.example.service.security.PasswordHasher;
 import org.example.service.security.Pbkdf2PasswordHasher;
 import org.example.service.storage.InMemoryDataStore;
@@ -58,7 +59,9 @@ public final class ApplicationContext {
                 store.drafts(), store.orders(), store.ids(), clock);
         StockLedger stockLedger = new StockLedger(store.stockLog(), clock);
         paymentService = new PaymentService(authService, store.orders(), store.payments(),
-                store.products(), stockLedger, gateway, store.ids(), clock);
+                store.products(), stockLedger,
+                PaymentVerifier.withDefaultRules(store.products()), gateway, store.ids(),
+                clock);
         orderService = new OrderService(authService, store.orders(), store.payments(),
                 store.users(), clock);
         reviewService = new ReviewService(authService, store.reviews(), store.products(),
