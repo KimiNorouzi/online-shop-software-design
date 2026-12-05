@@ -1,0 +1,206 @@
+digraph G {
+	graph [fontname="DejaVu Sans",
+		fontsize=11,
+		label=<<b>Class Diagram 4 - Repository interfaces and in-memory storage</b>>,
+		labelloc=t,
+		newrank=true,
+		nodesep=0.35,
+		rankdir=LR,
+		ranksep=0.6,
+		splines=true
+	];
+	node [fontname="DejaVu Sans",
+		fontsize=9,
+		shape=plain
+	];
+	edge [color="#444444",
+		fontname="DejaVu Sans",
+		fontsize=8
+	];
+	subgraph cluster_0 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service.repository</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_repository_CartRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>CartRepository</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_service_repository_CategoryRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>CategoryRepository</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ findActive(): List&lt;Category&gt;</td></tr></table>>];
+		org_example_service_repository_IdGenerator	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>IdGenerator</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ next(prefix: String): String</td></tr></table>>];
+		org_example_service_repository_OrderDraftRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>OrderDraftRepository</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ deleteById(customerId: UserId): boolean</td></tr></table>>];
+		org_example_service_repository_OrderRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>OrderRepository</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ findAllNewestFirst(): List&lt;Order&gt;<br/>+ findByCustomer(customerId: UserId): List&lt;Order&gt;<br/>+ findByStatus(status: OrderStatus): List&lt;Order&gt;<br/>+ hasPaidOrderContaining(customerId: UserId, <br/>&#160;&#160;&#160;&#160;productId: ProductId): boolean</td></tr></table>>];
+		org_example_service_repository_PaymentRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>PaymentRepository</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ findByOrder(orderId: OrderId): List&lt;Payment&gt;<br/>+ findLatestByOrder(orderId: OrderId): Optional&lt;Payment&gt;<br/>+ hasSucceededPayment(orderId: OrderId): boolean</td></tr></table>>];
+		org_example_service_repository_ProductRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>ProductRepository</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ findActive(): List&lt;Product&gt;</td></tr></table>>];
+		org_example_service_repository_Repository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>Repository&lt;I, T&gt;</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ existsById(id: I): boolean<br/>+ findAll(): List&lt;T&gt;<br/>+ findById(id: I): Optional&lt;T&gt;<br/>+ save(record: T): T</td></tr></table>>];
+		org_example_service_repository_ResetCodeRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>ResetCodeRepository</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_service_repository_ReviewRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>ReviewRepository</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ findByAuthorAndProduct(authorId: UserId, <br/>&#160;&#160;&#160;&#160;productId: ProductId): Optional&lt;Review&gt;<br/>+ findByProduct(productId: ProductId): List&lt;Review&gt;<br/>+ findPublishedByProduct(productId: ProductId): List&lt;Review&gt;</td></tr></table>>];
+		org_example_service_repository_SessionRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>SessionRepository</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_service_repository_StockChangeLog	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>StockChangeLog</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ historyOf(productId: ProductId): List&lt;StockChange&gt;<br/>+ record(change: StockChange): void</td></tr></table>>];
+		org_example_service_repository_UserRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>UserRepository</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ findByEmail(email: Email): Optional&lt;User&gt;<br/>+ findByLoginIdentifier(identifier: String): Optional&lt;User&gt;<br/>+ findByPhone(phone: PhoneNumber): Optional&lt;User&gt;</td></tr></table>>];
+	}
+	subgraph cluster_1 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service.storage</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_storage_AbstractInMemoryRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><font point-size="8">«abstract»</font><br/><b><i>AbstractInMemoryRepository&lt;I, T&gt;</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"># store: InMemoryStore&lt;I, T&gt;</td></tr><tr><td align="left" balign="left" border="1" sides="t"># «create» AbstractInMemoryRepository(idOf: Function&lt;T, I&gt;)<br/>+ existsById(id: I): boolean<br/>+ findAll(): List&lt;T&gt;<br/>+ findById(id: I): Optional&lt;T&gt;<br/>+ save(record: T): T</td></tr></table>>];
+		org_example_service_storage_InMemoryCartRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InMemoryCartRepository</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» InMemoryCartRepository()</td></tr></table>>];
+		org_example_service_storage_InMemoryCategoryRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InMemoryCategoryRepository</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» InMemoryCategoryRepository()<br/>+ findActive(): List&lt;Category&gt;</td></tr></table>>];
+		org_example_service_storage_InMemoryDataStore	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InMemoryDataStore</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- ids: IdGenerator<br/>- users: UserRepository<br/>- sessions: SessionRepository<br/>- resetCodes: ResetCodeRepository<br/>- categories: CategoryRepository<br/>- products: ProductRepository<br/>- carts: CartRepository<br/>- drafts: OrderDraftRepository<br/>- orders: OrderRepository<br/>- payments: PaymentRepository<br/>- reviews: ReviewRepository<br/>- stockLog: StockChangeLog</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» InMemoryDataStore()<br/>+ carts(): CartRepository<br/>+ categories(): CategoryRepository<br/>+ drafts(): OrderDraftRepository<br/>+ ids(): IdGenerator<br/>+ orders(): OrderRepository<br/>+ payments(): PaymentRepository<br/>+ products(): ProductRepository<br/>+ resetCodes(): ResetCodeRepository<br/>+ reviews(): ReviewRepository<br/>+ sessions(): SessionRepository<br/>+ stockLog(): StockChangeLog<br/>+ users(): UserRepository</td></tr></table>>];
+		org_example_service_storage_InMemoryOrderDraftRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InMemoryOrderDraftRepository</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» InMemoryOrderDraftRepository()<br/>+ deleteById(customerId: UserId): boolean</td></tr></table>>];
+		org_example_service_storage_InMemoryOrderRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InMemoryOrderRepository</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>- NEWEST_FIRST: Comparator&lt;Order&gt;</u></td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» InMemoryOrderRepository()<br/>+ findAllNewestFirst(): List&lt;Order&gt;<br/>+ findByCustomer(customerId: UserId): List&lt;Order&gt;<br/>+ findByStatus(status: OrderStatus): List&lt;Order&gt;<br/>+ hasPaidOrderContaining(customerId: UserId, <br/>&#160;&#160;&#160;&#160;productId: ProductId): boolean</td></tr></table>>];
+		org_example_service_storage_InMemoryPaymentRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InMemoryPaymentRepository</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» InMemoryPaymentRepository()<br/>+ findByOrder(orderId: OrderId): List&lt;Payment&gt;<br/>+ findLatestByOrder(orderId: OrderId): Optional&lt;Payment&gt;<br/>+ hasSucceededPayment(orderId: OrderId): boolean</td></tr></table>>];
+		org_example_service_storage_InMemoryProductRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InMemoryProductRepository</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» InMemoryProductRepository()<br/>+ findActive(): List&lt;Product&gt;</td></tr></table>>];
+		org_example_service_storage_InMemoryResetCodeRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InMemoryResetCodeRepository</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» InMemoryResetCodeRepository()</td></tr></table>>];
+		org_example_service_storage_InMemoryReviewRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InMemoryReviewRepository</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» InMemoryReviewRepository()<br/>+ findByAuthorAndProduct(authorId: UserId, <br/>&#160;&#160;&#160;&#160;productId: ProductId): Optional&lt;Review&gt;<br/>+ findByProduct(productId: ProductId): List&lt;Review&gt;<br/>+ findPublishedByProduct(productId: ProductId): List&lt;Review&gt;</td></tr></table>>];
+		org_example_service_storage_InMemorySessionRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InMemorySessionRepository</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» InMemorySessionRepository()</td></tr></table>>];
+		org_example_service_storage_InMemoryStockChangeLog	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InMemoryStockChangeLog</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- entries: List&lt;StockChange&gt;</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» InMemoryStockChangeLog()<br/>+ all(): List&lt;StockChange&gt;<br/>+ historyOf(productId: ProductId): List&lt;StockChange&gt;<br/>+ record(change: StockChange): void</td></tr></table>>];
+		org_example_service_storage_InMemoryStore	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InMemoryStore&lt;I, T&gt;</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- records: Map&lt;I, T&gt;<br/>- idOf: Function&lt;T, I&gt;</td></tr><tr><td align="left" balign="left" border="1" sides="t">~ «create» InMemoryStore(idOf: Function&lt;T, I&gt;)<br/>~ exists(condition: Predicate&lt;? super T&gt;): boolean<br/>~ existsById(id: I): boolean<br/>~ findAll(): List&lt;T&gt;<br/>~ findAll(condition: Predicate&lt;? super T&gt;): List&lt;T&gt;<br/>~ findById(id: I): Optional&lt;T&gt;<br/>~ findFirst(condition: Predicate&lt;? super T&gt;): Optional&lt;T&gt;<br/>~ remove(id: I): boolean<br/>~ save(record: T): T</td></tr></table>>];
+		org_example_service_storage_InMemoryUserRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InMemoryUserRepository</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» InMemoryUserRepository()<br/>+ findByEmail(email: Email): Optional&lt;User&gt;<br/>+ findByLoginIdentifier(identifier: String): Optional&lt;User&gt;<br/>+ findByPhone(phone: PhoneNumber): Optional&lt;User&gt;</td></tr></table>>];
+		org_example_service_storage_SequentialIdGenerator	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>SequentialIdGenerator</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>- FIRST_NUMBER: int</u><br/>- nextNumbers: Map&lt;String, Integer&gt;</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» SequentialIdGenerator()<br/>+ next(prefix: String): String</td></tr></table>>];
+	}
+	org_example_service_repository_CartRepository -> org_example_service_repository_Repository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_repository_CategoryRepository -> org_example_service_repository_Repository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_repository_OrderDraftRepository -> org_example_service_repository_Repository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_repository_OrderRepository -> org_example_service_repository_Repository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_repository_PaymentRepository -> org_example_service_repository_Repository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_repository_ProductRepository -> org_example_service_repository_Repository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_repository_ResetCodeRepository -> org_example_service_repository_Repository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_repository_ReviewRepository -> org_example_service_repository_Repository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_repository_SessionRepository -> org_example_service_repository_Repository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_repository_UserRepository -> org_example_service_repository_Repository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_storage_AbstractInMemoryRepository -> org_example_service_repository_Repository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_storage_AbstractInMemoryRepository -> org_example_service_storage_InMemoryStore	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" store",
+		minlen=1];
+	org_example_service_storage_InMemoryCartRepository -> org_example_service_repository_CartRepository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_storage_InMemoryCartRepository -> org_example_service_storage_AbstractInMemoryRepository	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_service_storage_InMemoryCategoryRepository -> org_example_service_repository_CategoryRepository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_storage_InMemoryCategoryRepository -> org_example_service_storage_AbstractInMemoryRepository	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_service_storage_InMemoryDataStore -> org_example_service_repository_CartRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" carts"];
+	org_example_service_storage_InMemoryDataStore -> org_example_service_repository_CategoryRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" categories"];
+	org_example_service_storage_InMemoryDataStore -> org_example_service_repository_IdGenerator	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" ids"];
+	org_example_service_storage_InMemoryDataStore -> org_example_service_repository_OrderDraftRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" drafts"];
+	org_example_service_storage_InMemoryDataStore -> org_example_service_repository_OrderRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" orders"];
+	org_example_service_storage_InMemoryDataStore -> org_example_service_repository_PaymentRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" payments"];
+	org_example_service_storage_InMemoryDataStore -> org_example_service_repository_ProductRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" products"];
+	org_example_service_storage_InMemoryDataStore -> org_example_service_repository_ResetCodeRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" resetCodes"];
+	org_example_service_storage_InMemoryDataStore -> org_example_service_repository_ReviewRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" reviews"];
+	org_example_service_storage_InMemoryDataStore -> org_example_service_repository_SessionRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" sessions"];
+	org_example_service_storage_InMemoryDataStore -> org_example_service_repository_StockChangeLog	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" stockLog"];
+	org_example_service_storage_InMemoryDataStore -> org_example_service_repository_UserRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" users"];
+	org_example_service_storage_InMemoryOrderDraftRepository -> org_example_service_repository_OrderDraftRepository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_storage_InMemoryOrderDraftRepository -> org_example_service_storage_AbstractInMemoryRepository	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_service_storage_InMemoryOrderRepository -> org_example_service_repository_OrderRepository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_storage_InMemoryOrderRepository -> org_example_service_storage_AbstractInMemoryRepository	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_service_storage_InMemoryPaymentRepository -> org_example_service_repository_PaymentRepository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_storage_InMemoryPaymentRepository -> org_example_service_storage_AbstractInMemoryRepository	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_service_storage_InMemoryProductRepository -> org_example_service_repository_ProductRepository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_storage_InMemoryProductRepository -> org_example_service_storage_AbstractInMemoryRepository	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_service_storage_InMemoryResetCodeRepository -> org_example_service_repository_ResetCodeRepository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_storage_InMemoryResetCodeRepository -> org_example_service_storage_AbstractInMemoryRepository	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_service_storage_InMemoryReviewRepository -> org_example_service_repository_ReviewRepository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_storage_InMemoryReviewRepository -> org_example_service_storage_AbstractInMemoryRepository	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_service_storage_InMemorySessionRepository -> org_example_service_repository_SessionRepository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_storage_InMemorySessionRepository -> org_example_service_storage_AbstractInMemoryRepository	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_service_storage_InMemoryStockChangeLog -> org_example_service_repository_StockChangeLog	[arrowhead=onormal,
+		arrowsize=1.1,
+		minlen=1,
+		style=dashed];
+	org_example_service_storage_InMemoryUserRepository -> org_example_service_repository_UserRepository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_storage_InMemoryUserRepository -> org_example_service_storage_AbstractInMemoryRepository	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_service_storage_SequentialIdGenerator -> org_example_service_repository_IdGenerator	[arrowhead=onormal,
+		arrowsize=1.1,
+		minlen=1,
+		style=dashed];
+}

@@ -6,30 +6,34 @@ import java.util.Objects;
 import org.example.model.user.PasswordPolicy;
 import org.example.model.user.Session;
 import org.example.model.user.UserProfile;
-import org.example.service.AccountService;
-import org.example.service.AuthService;
+import org.example.service.Authenticator;
+import org.example.service.PasswordRecoveryService;
 import org.example.service.ProfileService;
+import org.example.service.RegistrationService;
 import org.example.service.dto.RegistrationRequest;
-import org.example.service.notification.NotificationOutbox;
+import org.example.service.notification.SentNotifications;
 
 /** What a visitor who is not logged in can do: browse, sign up, log in, recover a password. */
 public class GuestMenu extends Menu {
 
-    private final AccountService accounts;
-    private final AuthService auth;
+    private final RegistrationService registration;
+    private final PasswordRecoveryService recovery;
+    private final Authenticator auth;
     private final ProfileService profiles;
-    private final NotificationOutbox outbox;
+    private final SentNotifications sentMessages;
     private final CatalogMenu catalogMenu;
     private final CliSession session;
 
-    public GuestMenu(ConsoleIO io, AccountService accounts, AuthService auth,
-            ProfileService profiles, NotificationOutbox outbox, CatalogMenu catalogMenu,
+    public GuestMenu(ConsoleIO io, RegistrationService registration,
+            PasswordRecoveryService recovery, Authenticator auth,
+            ProfileService profiles, SentNotifications sentMessages, CatalogMenu catalogMenu,
             CliSession session) {
         super(io);
-        this.accounts = Objects.requireNonNull(accounts, "accounts");
+        this.registration = Objects.requireNonNull(registration, "registration");
+        this.recovery = Objects.requireNonNull(recovery, "recovery");
         this.auth = Objects.requireNonNull(auth, "auth");
         this.profiles = Objects.requireNonNull(profiles, "profiles");
-        this.outbox = Objects.requireNonNull(outbox, "outbox");
+        this.sentMessages = Objects.requireNonNull(sentMessages, "sentMessages");
         this.catalogMenu = Objects.requireNonNull(catalogMenu, "catalogMenu");
         this.session = Objects.requireNonNull(session, "session");
     }
@@ -69,7 +73,7 @@ public class GuestMenu extends Menu {
                 + " characters with letters and digits.");
         String password = io.readRequired("Password");
         UserProfile profile =
-                accounts.register(new RegistrationRequest(name, email, phone, password));
+                registration.register(new RegistrationRequest(name, email, phone, password));
         io.success("Account " + profile.id() + " was created. You can log in now.");
     }
 
@@ -86,12 +90,12 @@ public class GuestMenu extends Menu {
     private void recoverPassword() {
         io.title("Password recovery");
         String identifier = io.readRequired("Your registered e-mail or mobile number");
-        String destination = accounts.requestPasswordReset(identifier);
-        outbox.latestFor(destination).ifPresent(message -> io.println(
+        String destination = recovery.requestPasswordReset(identifier);
+        sentMessages.latestFor(destination).ifPresent(message -> io.println(
                 "[simulated message to " + destination + "] " + message.body()));
         String code = io.readRequired("Recovery code");
         String newPassword = io.readRequired("New password");
-        accounts.resetPassword(identifier, code, newPassword);
+        recovery.resetPassword(identifier, code, newPassword);
         io.success("Your password was changed. You can log in now.");
     }
 }

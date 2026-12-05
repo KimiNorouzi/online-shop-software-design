@@ -10,9 +10,10 @@ import java.util.Optional;
  * A simulated mail and SMS sender that keeps every message in memory.
  *
  * <p>In a real deployment this class would be replaced by an e-mail or SMS provider; the rest
- * of the application only depends on {@link #send}.
+ * of the application only depends on the {@link NotificationSender} and
+ * {@link SentNotifications} interfaces.
  */
-public class NotificationOutbox {
+public class NotificationOutbox implements NotificationSender, SentNotifications {
 
     private final List<Notification> sent = new ArrayList<>();
     private final Clock clock;
@@ -27,6 +28,7 @@ public class NotificationOutbox {
      * <p>MODIFIES: this.
      * EFFECTS: Appends the message to the outbox and returns it.
      */
+    @Override
     public Notification send(String recipient, String subject, String body) {
         Notification notification =
                 new Notification(recipient, subject, body, LocalDateTime.now(clock));
@@ -35,6 +37,7 @@ public class NotificationOutbox {
     }
 
     /** Returns the most recent message sent to recipient, if any. */
+    @Override
     public Optional<Notification> latestFor(String recipient) {
         for (int i = sent.size() - 1; i >= 0; i--) {
             if (sent.get(i).recipient().equals(recipient)) {
@@ -44,6 +47,7 @@ public class NotificationOutbox {
         return Optional.empty();
     }
 
+    @Override
     public List<Notification> all() {
         return List.copyOf(sent);
     }

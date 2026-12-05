@@ -24,13 +24,13 @@ import org.example.service.repository.UserRepository;
  */
 public class OrderService {
 
-    private final AuthService auth;
+    private final AccessGuard auth;
     private final OrderRepository orders;
     private final PaymentRepository payments;
     private final UserRepository users;
     private final Clock clock;
 
-    public OrderService(AuthService auth, OrderRepository orders, PaymentRepository payments,
+    public OrderService(AccessGuard auth, OrderRepository orders, PaymentRepository payments,
             UserRepository users, Clock clock) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.orders = Objects.requireNonNull(orders, "orders");
