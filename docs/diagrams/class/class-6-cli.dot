@@ -1,0 +1,283 @@
+digraph G {
+	graph [fontname="DejaVu Sans",
+		fontsize=11,
+		label=<<b>Class Diagram 6 - Terminal interface and application assembly</b>>,
+		labelloc=t,
+		newrank=true,
+		nodesep=0.35,
+		rankdir=LR,
+		ranksep=0.6,
+		splines=true
+	];
+	node [fontname="DejaVu Sans",
+		fontsize=9,
+		shape=plain
+	];
+	edge [color="#444444",
+		fontname="DejaVu Sans",
+		fontsize=8
+	];
+	subgraph cluster_0 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example</i>>,
+			style="rounded,dashed"
+		];
+		org_example_ApplicationContext	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ApplicationContext</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- outbox: NotificationOutbox<br/>- authService: AuthService<br/>- registrationService: RegistrationService<br/>- passwordRecoveryService: PasswordRecoveryService<br/>- profileService: ProfileService<br/>- catalogService: CatalogService<br/>- cartService: CartService<br/>- checkoutService: CheckoutService<br/>- paymentService: PaymentService<br/>- orderService: OrderService<br/>- reviewService: ReviewService<br/>- inventoryService: InventoryService<br/>- productAdminService: ProductAdminService</td></tr><tr><td align="left" balign="left" border="1" sides="t">- «create» ApplicationContext(clock: Clock, <br/>&#160;&#160;&#160;&#160;gateway: PaymentGateway)<br/>+ authenticator(): Authenticator<br/>+ cartService(): CartService<br/>+ catalogService(): CatalogService<br/>+ checkoutService(): CheckoutService<br/><u>+ create(clock: Clock, <br/>&#160;&#160;&#160;&#160;gateway: PaymentGateway): ApplicationContext</u><br/>+ inventoryService(): InventoryService<br/>+ orderService(): OrderService<br/>+ passwordRecoveryService(): PasswordRecoveryService<br/>+ paymentService(): PaymentService<br/>+ productAdminService(): ProductAdminService<br/>+ profileService(): ProfileService<br/>+ registrationService(): RegistrationService<br/>+ reviewService(): ReviewService<br/>+ sentNotifications(): SentNotifications</td></tr></table>>];
+		org_example_CliAssembler	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>CliAssembler</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>+ assemble(io: ConsoleIO, context: ApplicationContext): ShopCli</u></td></tr></table>>];
+		org_example_Main	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>Main</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>+ main(args: String[]): void</u><br/><u>- printBanner(io: ConsoleIO, withSampleData: boolean): void</u></td></tr></table>>];
+		org_example_SampleDataLoader	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>SampleDataLoader</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>+ MANAGER_LOGIN: String</u><br/><u>+ MANAGER_PASSWORD: String</u><br/><u>+ CUSTOMER_LOGIN: String</u><br/><u>+ CUSTOMER_PASSWORD: String</u><br/><u>+ SECOND_CUSTOMER_LOGIN: String</u><br/><u>+ SECOND_CUSTOMER_PASSWORD: String</u><br/>- context: ApplicationContext</td></tr><tr><td align="left" balign="left" border="1" sides="t">- «create» SampleDataLoader(context: ApplicationContext)<br/><u>+ load(context: ApplicationContext): void</u><br/>- buyAndReview(login: String, password: String, <br/>&#160;&#160;&#160;&#160;productId: ProductId, stars: int, comment: String): void<br/>- category(manager: SessionToken, name: String, <br/>&#160;&#160;&#160;&#160;description: String): CategoryId<br/>- createCatalogue(manager: SessionToken): SampleDataLoader.Catalogue<br/>- loadAll(): void<br/>- login(login: String, password: String): SessionToken<br/>- product(manager: SessionToken, categoryId: CategoryId, <br/>&#160;&#160;&#160;&#160;name: String, brand: String, description: String, price: long, <br/>&#160;&#160;&#160;&#160;stock: int): ProductId<br/><u>- sampleAddress(recipient: String): AddressDetails</u></td></tr></table>>];
+	}
+	subgraph cluster_1 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.cli</i>>,
+			style="rounded,dashed"
+		];
+		org_example_cli_AddressForm	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>AddressForm</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- io: ConsoleIO</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» AddressForm(io: ConsoleIO)<br/>+ read(): AddressDetails</td></tr></table>>];
+		org_example_cli_CartMenu	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>CartMenu</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- carts: CartService<br/>- checkoutMenu: CheckoutMenu<br/>- session: CliSession</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» CartMenu(io: ConsoleIO, carts: CartService, <br/>&#160;&#160;&#160;&#160;checkoutMenu: CheckoutMenu, session: CliSession)<br/>+ run(): void<br/>- changeQuantity(): void<br/>- emptyCart(): void<br/>- printCart(): void<br/>- removeProduct(): void</td></tr></table>>];
+		org_example_cli_CatalogMenu	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>CatalogMenu</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- catalog: CatalogService<br/>- carts: CartService<br/>- reviews: ReviewService<br/>- session: CliSession</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» CatalogMenu(io: ConsoleIO, catalog: CatalogService, <br/>&#160;&#160;&#160;&#160;carts: CartService, reviews: ReviewService, session: CliSession)<br/>+ run(): void<br/>- addToCart(page: ProductPage): void<br/>- browseCategories(): void<br/>- chooseCategory(heading: String): Category<br/>- chooseSort(): SortOption<br/>- comment(productId: ProductId): void<br/>- listAllProducts(): void<br/>- openProduct(productId: ProductId): void<br/>- openProductById(): void<br/>- printProductPage(page: ProductPage): void<br/>- rate(productId: ProductId): void<br/>- readFilter(): ProductFilter<br/>- readPriceRange(): PriceRange<br/>- searchProducts(): void<br/>- showAndOpen(products: List&lt;Product&gt;, <br/>&#160;&#160;&#160;&#160;emptyMessage: String): void</td></tr></table>>];
+		org_example_cli_CheckoutMenu	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>CheckoutMenu</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- checkout: CheckoutService<br/>- profiles: ProfileService<br/>- profileMenu: ProfileMenu<br/>- paymentPrompt: PaymentPrompt<br/>- session: CliSession</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» CheckoutMenu(io: ConsoleIO, <br/>&#160;&#160;&#160;&#160;checkout: CheckoutService, profiles: ProfileService, <br/>&#160;&#160;&#160;&#160;profileMenu: ProfileMenu, paymentPrompt: PaymentPrompt, <br/>&#160;&#160;&#160;&#160;session: CliSession)<br/>+ run(): void<br/>- checkoutSteps(): void<br/>- chooseAddress(): void</td></tr></table>>];
+		org_example_cli_CliSession	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>CliSession</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- token: SessionToken<br/>- role: Role<br/>- displayName: String</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» CliSession()<br/>+ clear(): void<br/>+ displayName(): String<br/>+ isLoggedIn(): boolean<br/>+ isManager(): boolean<br/>+ requireToken(): SessionToken<br/>+ role(): Optional&lt;Role&gt;<br/>+ start(session: Session, profile: UserProfile): void<br/>+ token(): Optional&lt;SessionToken&gt;</td></tr></table>>];
+		org_example_cli_ConsoleFormatter	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ConsoleFormatter</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>- DATE_TIME: DateTimeFormatter</u><br/><u>- NAME_WIDTH: int</u></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>+ address(address: Address, isDefault: boolean): String</u><br/><u>+ cartLine(line: CartLineView): String</u><br/><u>+ dateTime(time: LocalDateTime): String</u><br/><u>+ managedOrderRow(view: ManagedOrderView): String</u><br/><u>+ managedProductRow(product: Product): String</u><br/><u>+ money(money: Money): String</u><br/><u>+ orderLine(line: OrderLine): String</u><br/><u>+ orderRow(order: Order): String</u><br/><u>+ paymentRow(payment: Payment): String</u><br/><u>+ productRow(product: Product): String</u><br/><u>+ rating(product: Product): String</u><br/><u>+ review(review: ReviewView): String</u><br/><u>+ stockChange(change: StockChange): String</u><br/><u>- shorten(text: String): String</u></td></tr></table>>];
+		org_example_cli_ConsoleIO	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ConsoleIO</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>- RULE: String</u><br/>- in: BufferedReader<br/>- out: PrintStream</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» ConsoleIO(in: InputStream, out: PrintStream)<br/>+ blankLine(): void<br/>+ choose(heading: String, options: List&lt;String&gt;, <br/>&#160;&#160;&#160;&#160;zeroLabel: String): int<br/>+ confirm(question: String): boolean<br/>+ error(text: String): void<br/>+ println(text: String): void<br/>+ read(prompt: String, parser: Function&lt;String, T&gt;): T<br/>+ readInt(prompt: String, min: int, max: int): int<br/>+ readLine(prompt: String): String<br/>+ readOptional(prompt: String, parser: Function&lt;String, T&gt;): T<br/>+ readRequired(prompt: String): String<br/>+ rule(): void<br/>+ success(text: String): void<br/>+ title(text: String): void<br/><u>- messageOf(e: RuntimeException): String</u></td></tr></table>>];
+		org_example_cli_GuestMenu	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>GuestMenu</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- registration: RegistrationService<br/>- recovery: PasswordRecoveryService<br/>- auth: Authenticator<br/>- profiles: ProfileService<br/>- sentMessages: SentNotifications<br/>- catalogMenu: CatalogMenu<br/>- session: CliSession</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» GuestMenu(io: ConsoleIO, <br/>&#160;&#160;&#160;&#160;registration: RegistrationService, <br/>&#160;&#160;&#160;&#160;recovery: PasswordRecoveryService, auth: Authenticator, <br/>&#160;&#160;&#160;&#160;profiles: ProfileService, sentMessages: SentNotifications, <br/>&#160;&#160;&#160;&#160;catalogMenu: CatalogMenu, session: CliSession)<br/>+ run(): boolean<br/>- logIn(): void<br/>- recoverPassword(): void<br/>- signUp(): void</td></tr></table>>];
+		org_example_cli_InputClosedException	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InputClosedException</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>- serialVersionUID: long</u></td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» InputClosedException()</td></tr></table>>];
+		org_example_cli_InputParsers	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InputParsers</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>+ addressId(text: String): AddressId</u><br/><u>+ categoryId(text: String): CategoryId</u><br/><u>+ money(text: String): Money</u><br/><u>+ orderId(text: String): OrderId</u><br/><u>+ productId(text: String): ProductId</u><br/><u>+ quantity(text: String): Quantity</u><br/><u>- normalizeId(text: String): String</u></td></tr></table>>];
+		org_example_cli_MainMenu	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>MainMenu</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- auth: Authenticator<br/>- session: CliSession<br/>- heading: Supplier&lt;String&gt;<br/>- options: List&lt;MenuOption&gt;</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» MainMenu(io: ConsoleIO, auth: Authenticator, <br/>&#160;&#160;&#160;&#160;session: CliSession, heading: Supplier&lt;String&gt;, <br/>&#160;&#160;&#160;&#160;options: List&lt;MenuOption&gt;)<br/>+ run(): void<br/>- logOut(): void</td></tr></table>>];
+		org_example_cli_ManagerInventoryMenu	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ManagerInventoryMenu</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- inventory: InventoryService<br/>- session: CliSession</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» ManagerInventoryMenu(io: ConsoleIO, <br/>&#160;&#160;&#160;&#160;inventory: InventoryService, session: CliSession)<br/>+ run(): void<br/>- adjustStock(): void<br/>- showHistory(): void<br/>- showOverview(): void</td></tr></table>>];
+		org_example_cli_ManagerOrderMenu	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ManagerOrderMenu</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- orders: OrderService<br/>- session: CliSession</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» ManagerOrderMenu(io: ConsoleIO, <br/>&#160;&#160;&#160;&#160;orders: OrderService, session: CliSession)<br/>+ run(): void<br/>- changeStatus(): void<br/>- chooseStatus(heading: String): OrderStatus<br/>- listOrders(status: OrderStatus): void<br/>- openOrder(): void</td></tr></table>>];
+		org_example_cli_ManagerProductMenu	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ManagerProductMenu</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- admin: ProductAdminService<br/>- session: CliSession</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» ManagerProductMenu(io: ConsoleIO, <br/>&#160;&#160;&#160;&#160;admin: ProductAdminService, session: CliSession)<br/>+ run(): void<br/>- activateProduct(): void<br/>- ask(label: String, currentValue: String): String<br/>- chooseCategory(): CategoryId<br/>- createCategory(): void<br/>- createProduct(): void<br/>- deactivateProduct(): void<br/>- editProduct(): void<br/><u>- keepOr(typed: T, current: T): T</u><br/>- listCategories(): void<br/>- listProducts(): void<br/>- readDetails(current: ProductDetails): ProductDetails</td></tr></table>>];
+		org_example_cli_Menu	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><font point-size="8">«abstract»</font><br/><b><i>Menu</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"># io: ConsoleIO</td></tr><tr><td align="left" balign="left" border="1" sides="t"># «create» Menu(io: ConsoleIO)<br/># attempt(action: Runnable): boolean</td></tr></table>>];
+		org_example_cli_MenuOption	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>MenuOption</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- label: String<br/>- action: Runnable</td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_cli_OrderHistoryMenu	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>OrderHistoryMenu</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- orders: OrderService<br/>- payments: PaymentService<br/>- paymentPrompt: PaymentPrompt<br/>- session: CliSession</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» OrderHistoryMenu(io: ConsoleIO, <br/>&#160;&#160;&#160;&#160;orders: OrderService, payments: PaymentService, <br/>&#160;&#160;&#160;&#160;paymentPrompt: PaymentPrompt, session: CliSession)<br/>+ run(): void<br/>- listAndOpen(): void<br/>- showOrder(orderId: OrderId): void</td></tr></table>>];
+		org_example_cli_PaymentPrompt	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>PaymentPrompt</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- payments: PaymentService<br/>- session: CliSession</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» PaymentPrompt(io: ConsoleIO, <br/>&#160;&#160;&#160;&#160;payments: PaymentService, session: CliSession)<br/>+ pay(orderId: OrderId, amount: Money): void<br/>- showResult(payment: Payment): void</td></tr></table>>];
+		org_example_cli_ProfileMenu	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ProfileMenu</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- profiles: ProfileService<br/>- session: CliSession<br/>- addressForm: AddressForm</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» ProfileMenu(io: ConsoleIO, profiles: ProfileService, <br/>&#160;&#160;&#160;&#160;session: CliSession)<br/>+ addAddress(): Address<br/>+ run(): void<br/>- deleteAddress(): void<br/>- editAddress(): void<br/>- editProfile(): void<br/><u>- keep(typed: String, current: String): String</u><br/>- setDefaultAddress(): void<br/>- showAddresses(): void<br/>- showProfile(): void<br/>- token(): SessionToken</td></tr></table>>];
+		org_example_cli_ShopCli	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ShopCli</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- io: ConsoleIO<br/>- session: CliSession<br/>- guestMenu: GuestMenu<br/>- menusByRole: Map&lt;Role, MainMenu&gt;</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» ShopCli(io: ConsoleIO, session: CliSession, <br/>&#160;&#160;&#160;&#160;guestMenu: GuestMenu, menusByRole: Map&lt;Role, MainMenu&gt;)<br/>+ run(): void</td></tr></table>>];
+	}
+	subgraph cluster_2 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_Authenticator	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>Authenticator</i></b></td></tr></table>>];
+		org_example_service_CartService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>CartService</b></td></tr></table>>];
+		org_example_service_CatalogService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>CatalogService</b></td></tr></table>>];
+		org_example_service_CheckoutService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>CheckoutService</b></td></tr></table>>];
+		org_example_service_InventoryService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>InventoryService</b></td></tr></table>>];
+		org_example_service_OrderService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>OrderService</b></td></tr></table>>];
+		org_example_service_PasswordRecoveryService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>PasswordRecoveryService</b></td></tr></table>>];
+		org_example_service_PaymentService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>PaymentService</b></td></tr></table>>];
+		org_example_service_ProductAdminService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ProductAdminService</b></td></tr></table>>];
+		org_example_service_ProfileService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ProfileService</b></td></tr></table>>];
+		org_example_service_RegistrationService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>RegistrationService</b></td></tr></table>>];
+		org_example_service_ReviewService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ReviewService</b></td></tr></table>>];
+	}
+	subgraph cluster_3 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service.notification</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_notification_SentNotifications	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>SentNotifications</i></b></td></tr></table>>];
+	}
+	org_example_ApplicationContext -> org_example_service_CartService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" cartService"];
+	org_example_ApplicationContext -> org_example_service_CatalogService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" catalogService"];
+	org_example_ApplicationContext -> org_example_service_CheckoutService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" checkoutService"];
+	org_example_ApplicationContext -> org_example_service_InventoryService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" inventoryService"];
+	org_example_ApplicationContext -> org_example_service_OrderService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" orderService"];
+	org_example_ApplicationContext -> org_example_service_PasswordRecoveryService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" passwordRecoveryService"];
+	org_example_ApplicationContext -> org_example_service_PaymentService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" paymentService"];
+	org_example_ApplicationContext -> org_example_service_ProductAdminService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" productAdminService"];
+	org_example_ApplicationContext -> org_example_service_ProfileService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" profileService"];
+	org_example_ApplicationContext -> org_example_service_RegistrationService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" registrationService"];
+	org_example_ApplicationContext -> org_example_service_ReviewService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" reviewService"];
+	org_example_CliAssembler -> org_example_Main	[style=invis];
+	org_example_Main -> org_example_cli_CliSession	[style=invis];
+	org_example_SampleDataLoader -> org_example_ApplicationContext	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" context",
+		minlen=1];
+	org_example_cli_AddressForm -> org_example_cli_ConsoleIO	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" io"];
+	org_example_cli_CartMenu -> org_example_cli_CheckoutMenu	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" checkoutMenu"];
+	org_example_cli_CartMenu -> org_example_cli_Menu	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_cli_CartMenu -> org_example_service_CartService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" carts"];
+	org_example_cli_CatalogMenu -> org_example_cli_Menu	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_cli_CatalogMenu -> org_example_service_CartService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" carts"];
+	org_example_cli_CatalogMenu -> org_example_service_CatalogService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" catalog"];
+	org_example_cli_CatalogMenu -> org_example_service_ReviewService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" reviews"];
+	org_example_cli_CheckoutMenu -> org_example_cli_Menu	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_cli_CheckoutMenu -> org_example_cli_PaymentPrompt	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" paymentPrompt"];
+	org_example_cli_CheckoutMenu -> org_example_cli_ProfileMenu	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" profileMenu"];
+	org_example_cli_CheckoutMenu -> org_example_service_CheckoutService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" checkout"];
+	org_example_cli_CheckoutMenu -> org_example_service_ProfileService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" profiles"];
+	org_example_cli_CliSession -> org_example_cli_ConsoleFormatter	[style=invis];
+	org_example_cli_ConsoleFormatter -> org_example_cli_InputClosedException	[style=invis];
+	org_example_cli_GuestMenu -> org_example_cli_CatalogMenu	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" catalogMenu"];
+	org_example_cli_GuestMenu -> org_example_cli_Menu	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_cli_GuestMenu -> org_example_service_Authenticator	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" auth"];
+	org_example_cli_GuestMenu -> org_example_service_PasswordRecoveryService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" recovery"];
+	org_example_cli_GuestMenu -> org_example_service_ProfileService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" profiles"];
+	org_example_cli_GuestMenu -> org_example_service_RegistrationService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" registration"];
+	org_example_cli_GuestMenu -> org_example_service_notification_SentNotifications	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" sentMessages",
+		minlen=1];
+	org_example_cli_InputParsers -> org_example_cli_MenuOption	[style=invis];
+	org_example_cli_MainMenu -> org_example_cli_Menu	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_cli_MainMenu -> org_example_service_Authenticator	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" auth"];
+	org_example_cli_ManagerInventoryMenu -> org_example_cli_Menu	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_cli_ManagerInventoryMenu -> org_example_service_InventoryService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" inventory"];
+	org_example_cli_ManagerOrderMenu -> org_example_cli_Menu	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_cli_ManagerOrderMenu -> org_example_service_OrderService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" orders"];
+	org_example_cli_ManagerProductMenu -> org_example_cli_Menu	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_cli_ManagerProductMenu -> org_example_service_ProductAdminService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" admin"];
+	org_example_cli_Menu -> org_example_cli_ConsoleIO	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" io"];
+	org_example_cli_OrderHistoryMenu -> org_example_cli_Menu	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_cli_OrderHistoryMenu -> org_example_cli_PaymentPrompt	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" paymentPrompt"];
+	org_example_cli_OrderHistoryMenu -> org_example_service_OrderService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" orders"];
+	org_example_cli_OrderHistoryMenu -> org_example_service_PaymentService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" payments"];
+	org_example_cli_PaymentPrompt -> org_example_cli_Menu	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_cli_PaymentPrompt -> org_example_service_PaymentService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" payments"];
+	org_example_cli_ProfileMenu -> org_example_cli_AddressForm	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" addressForm",
+		minlen=1];
+	org_example_cli_ProfileMenu -> org_example_cli_Menu	[arrowhead=onormal,
+		arrowsize=1.1];
+	org_example_cli_ProfileMenu -> org_example_service_ProfileService	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" profiles"];
+	org_example_cli_ShopCli -> org_example_cli_ConsoleIO	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" io"];
+	org_example_cli_ShopCli -> org_example_cli_GuestMenu	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" guestMenu"];
+	org_example_cli_ShopCli -> org_example_cli_MainMenu	[arrowhead=vee,
+		constraint=true,
+		headlabel="*",
+		label=" menusByRole"];
+}
