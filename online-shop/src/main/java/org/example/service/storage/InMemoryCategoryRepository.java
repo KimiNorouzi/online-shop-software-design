@@ -7,7 +7,8 @@ import org.example.model.catalog.CategoryId;
 import org.example.service.repository.CategoryRepository;
 
 /** In-memory implementation of {@link CategoryRepository}. */
-public class InMemoryCategoryRepository extends InMemoryRepository<CategoryId, Category> implements CategoryRepository {
+public class InMemoryCategoryRepository extends AbstractInMemoryRepository<CategoryId, Category>
+        implements CategoryRepository {
 
     public InMemoryCategoryRepository() {
         super(Category::id);
@@ -15,6 +16,6 @@ public class InMemoryCategoryRepository extends InMemoryRepository<CategoryId, C
 
     @Override
     public List<Category> findActive() {
-        return findAll(Category::isActive);
+        return store.findAll(Category::isActive);
     }
 }

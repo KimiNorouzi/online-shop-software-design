@@ -10,7 +10,7 @@ import org.example.model.payment.PaymentId;
 import org.example.service.repository.PaymentRepository;
 
 /** Stores payment attempts. */
-public class InMemoryPaymentRepository extends InMemoryRepository<PaymentId, Payment>
+public class InMemoryPaymentRepository extends AbstractInMemoryRepository<PaymentId, Payment>
         implements PaymentRepository {
 
     public InMemoryPaymentRepository() {
@@ -20,7 +20,7 @@ public class InMemoryPaymentRepository extends InMemoryRepository<PaymentId, Pay
     /** Returns every attempt for one order, oldest first. */
     @Override
     public List<Payment> findByOrder(OrderId orderId) {
-        return findAll(payment -> payment.orderId().equals(orderId)).stream()
+        return store.findAll(payment -> payment.orderId().equals(orderId)).stream()
                 .sorted(Comparator.comparing(Payment::startedAt))
                 .toList();
     }
@@ -36,6 +36,6 @@ public class InMemoryPaymentRepository extends InMemoryRepository<PaymentId, Pay
 
     @Override
     public boolean hasSucceededPayment(OrderId orderId) {
-        return exists(payment -> payment.orderId().equals(orderId) && payment.isSucceeded());
+        return store.exists(payment -> payment.orderId().equals(orderId) && payment.isSucceeded());
     }
 }

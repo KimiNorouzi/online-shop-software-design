@@ -5,7 +5,8 @@ import org.example.model.user.SessionToken;
 import org.example.service.repository.SessionRepository;
 
 /** In-memory implementation of {@link SessionRepository}. */
-public class InMemorySessionRepository extends InMemoryRepository<SessionToken, Session> implements SessionRepository {
+public class InMemorySessionRepository extends AbstractInMemoryRepository<SessionToken, Session>
+        implements SessionRepository {
 
     public InMemorySessionRepository() {
         super(Session::token);

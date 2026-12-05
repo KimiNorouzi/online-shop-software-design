@@ -10,7 +10,7 @@ import org.example.model.user.UserId;
 import org.example.service.repository.UserRepository;
 
 /** Stores user accounts and finds them by their login identifiers. */
-public class InMemoryUserRepository extends InMemoryRepository<UserId, User>
+public class InMemoryUserRepository extends AbstractInMemoryRepository<UserId, User>
         implements UserRepository {
 
     public InMemoryUserRepository() {
@@ -19,12 +19,12 @@ public class InMemoryUserRepository extends InMemoryRepository<UserId, User>
 
     @Override
     public Optional<User> findByEmail(Email email) {
-        return findFirst(user -> user.email().filter(email::equals).isPresent());
+        return store.findFirst(user -> user.email().filter(email::equals).isPresent());
     }
 
     @Override
     public Optional<User> findByPhone(PhoneNumber phone) {
-        return findFirst(user -> user.phone().filter(phone::equals).isPresent());
+        return store.findFirst(user -> user.phone().filter(phone::equals).isPresent());
     }
 
     /**

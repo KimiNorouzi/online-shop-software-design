@@ -11,7 +11,7 @@ import org.example.model.user.UserId;
 import org.example.service.repository.ReviewRepository;
 
 /** Stores customer reviews. */
-public class InMemoryReviewRepository extends InMemoryRepository<ReviewId, Review>
+public class InMemoryReviewRepository extends AbstractInMemoryRepository<ReviewId, Review>
         implements ReviewRepository {
 
     public InMemoryReviewRepository() {
@@ -21,7 +21,7 @@ public class InMemoryReviewRepository extends InMemoryRepository<ReviewId, Revie
     /** Returns the reviews of a product, newest first. */
     @Override
     public List<Review> findByProduct(ProductId productId) {
-        return findAll(review -> review.productId().equals(productId)).stream()
+        return store.findAll(review -> review.productId().equals(productId)).stream()
                 .sorted(Comparator.comparing(Review::updatedAt).reversed())
                 .toList();
     }
@@ -37,7 +37,7 @@ public class InMemoryReviewRepository extends InMemoryRepository<ReviewId, Revie
 
     @Override
     public Optional<Review> findByAuthorAndProduct(UserId authorId, ProductId productId) {
-        return findFirst(review -> review.isWrittenBy(authorId)
+        return store.findFirst(review -> review.isWrittenBy(authorId)
                 && review.productId().equals(productId));
     }
 }

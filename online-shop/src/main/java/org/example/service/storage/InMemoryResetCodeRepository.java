@@ -5,7 +5,8 @@ import org.example.model.user.UserId;
 import org.example.service.repository.ResetCodeRepository;
 
 /** In-memory implementation of {@link ResetCodeRepository}. */
-public class InMemoryResetCodeRepository extends InMemoryRepository<UserId, PasswordResetCode> implements ResetCodeRepository {
+public class InMemoryResetCodeRepository extends AbstractInMemoryRepository<UserId, PasswordResetCode>
+        implements ResetCodeRepository {
 
     public InMemoryResetCodeRepository() {
         super(PasswordResetCode::userId);
