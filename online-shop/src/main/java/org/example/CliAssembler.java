@@ -38,7 +38,7 @@ public final class CliAssembler {
 
         GuestMenu guestMenu = new GuestMenu(io, context.registrationService(),
                 context.passwordRecoveryService(),
-                context.authenticator(), context.profileService(), context.outbox(),
+                context.authenticator(), context.profileService(), context.sentNotifications(),
                 catalogMenu, session);
         CustomerMenu customerMenu = new CustomerMenu(io, context.authenticator(), catalogMenu,
                 cartMenu, orderHistoryMenu, profileMenu, session);

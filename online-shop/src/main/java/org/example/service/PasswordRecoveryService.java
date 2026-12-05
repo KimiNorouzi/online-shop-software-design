@@ -10,7 +10,7 @@ import org.example.model.user.PasswordPolicy;
 import org.example.model.user.PasswordResetCode;
 import org.example.model.user.User;
 import org.example.service.exception.NotFoundException;
-import org.example.service.notification.NotificationOutbox;
+import org.example.service.notification.NotificationSender;
 import org.example.service.repository.ResetCodeRepository;
 import org.example.service.repository.UserRepository;
 import org.example.service.security.CodeGenerator;
@@ -29,17 +29,17 @@ public class PasswordRecoveryService {
     private final UserRepository users;
     private final ResetCodeRepository resetCodes;
     private final PasswordHasher passwordHasher;
-    private final NotificationOutbox outbox;
+    private final NotificationSender notifications;
     private final CodeGenerator codes;
     private final Clock clock;
 
     public PasswordRecoveryService(UserRepository users, ResetCodeRepository resetCodes,
-            PasswordHasher passwordHasher, NotificationOutbox outbox, CodeGenerator codes,
+            PasswordHasher passwordHasher, NotificationSender notifications, CodeGenerator codes,
             Clock clock) {
         this.users = Objects.requireNonNull(users, "users");
         this.resetCodes = Objects.requireNonNull(resetCodes, "resetCodes");
         this.passwordHasher = Objects.requireNonNull(passwordHasher, "passwordHasher");
-        this.outbox = Objects.requireNonNull(outbox, "outbox");
+        this.notifications = Objects.requireNonNull(notifications, "notifications");
         this.codes = Objects.requireNonNull(codes, "codes");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
@@ -47,7 +47,7 @@ public class PasswordRecoveryService {
     /**
      * Sends a one-time recovery code to a registered e-mail or mobile number.
      *
-     * <p>MODIFIES: the reset-code store and the outbox.
+     * <p>MODIFIES: the reset-code store; sends a notification.
      * EFFECTS: Throws NotFoundException if no account uses identifier. Otherwise replaces
      * any earlier code of that account with a new six-digit code that expires in ten minutes,
      * sends it to identifier and returns the address it was sent to.
@@ -58,7 +58,7 @@ public class PasswordRecoveryService {
         LocalDateTime expiresAt = now().plus(RESET_CODE_LIFETIME);
         resetCodes.save(new PasswordResetCode(user.id(), code, expiresAt));
         String destination = identifier.trim();
-        outbox.send(destination, "Password recovery",
+        notifications.send(destination, "Password recovery",
                 "Your recovery code is " + code + ". It is valid for 10 minutes.");
         return destination;
     }

@@ -11,7 +11,7 @@ import org.example.service.PasswordRecoveryService;
 import org.example.service.ProfileService;
 import org.example.service.RegistrationService;
 import org.example.service.dto.RegistrationRequest;
-import org.example.service.notification.NotificationOutbox;
+import org.example.service.notification.SentNotifications;
 
 /** What a visitor who is not logged in can do: browse, sign up, log in, recover a password. */
 public class GuestMenu extends Menu {
@@ -20,20 +20,20 @@ public class GuestMenu extends Menu {
     private final PasswordRecoveryService recovery;
     private final Authenticator auth;
     private final ProfileService profiles;
-    private final NotificationOutbox outbox;
+    private final SentNotifications sentMessages;
     private final CatalogMenu catalogMenu;
     private final CliSession session;
 
     public GuestMenu(ConsoleIO io, RegistrationService registration,
             PasswordRecoveryService recovery, Authenticator auth,
-            ProfileService profiles, NotificationOutbox outbox, CatalogMenu catalogMenu,
+            ProfileService profiles, SentNotifications sentMessages, CatalogMenu catalogMenu,
             CliSession session) {
         super(io);
         this.registration = Objects.requireNonNull(registration, "registration");
         this.recovery = Objects.requireNonNull(recovery, "recovery");
         this.auth = Objects.requireNonNull(auth, "auth");
         this.profiles = Objects.requireNonNull(profiles, "profiles");
-        this.outbox = Objects.requireNonNull(outbox, "outbox");
+        this.sentMessages = Objects.requireNonNull(sentMessages, "sentMessages");
         this.catalogMenu = Objects.requireNonNull(catalogMenu, "catalogMenu");
         this.session = Objects.requireNonNull(session, "session");
     }
@@ -91,7 +91,7 @@ public class GuestMenu extends Menu {
         io.title("Password recovery");
         String identifier = io.readRequired("Your registered e-mail or mobile number");
         String destination = recovery.requestPasswordReset(identifier);
-        outbox.latestFor(destination).ifPresent(message -> io.println(
+        sentMessages.latestFor(destination).ifPresent(message -> io.println(
                 "[simulated message to " + destination + "] " + message.body()));
         String code = io.readRequired("Recovery code");
         String newPassword = io.readRequired("New password");

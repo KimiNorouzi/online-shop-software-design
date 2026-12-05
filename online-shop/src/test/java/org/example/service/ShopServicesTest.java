@@ -100,7 +100,7 @@ class ShopServicesTest {
     @Test
     void passwordCanBeResetWithTheSentCode() {
         app.passwordRecoveryService().requestPasswordReset("sara@example.com");
-        String body = app.outbox().latestFor("sara@example.com").orElseThrow().body();
+        String body = app.sentNotifications().latestFor("sara@example.com").orElseThrow().body();
         String code = body.replaceAll("\\D+", " ").trim().split(" ")[0];
         app.passwordRecoveryService().resetPassword("sara@example.com", code, "NewPass123");
         app.authenticator().login("sara@example.com", "NewPass123");

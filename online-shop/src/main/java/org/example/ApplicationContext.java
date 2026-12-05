@@ -19,6 +19,7 @@ import org.example.service.RegistrationService;
 import org.example.service.ReviewService;
 import org.example.service.StockLedger;
 import org.example.service.notification.NotificationOutbox;
+import org.example.service.notification.SentNotifications;
 import org.example.service.payment.PaymentGateway;
 import org.example.service.payment.verification.PaymentVerifier;
 import org.example.service.security.CodeGenerator;
@@ -88,7 +89,8 @@ public final class ApplicationContext {
                 Objects.requireNonNull(gateway, "gateway"));
     }
 
-    public NotificationOutbox outbox() {
+    /** Returns read access to the simulated e-mail and SMS messages. */
+    public SentNotifications sentNotifications() {
         return outbox;
     }
 
