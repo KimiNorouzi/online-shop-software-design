@@ -6,9 +6,6 @@ import java.util.List;
 import java.util.Objects;
 
 import org.example.model.catalog.Product;
-import org.example.model.catalog.Stock;
-import org.example.model.catalog.StockChange;
-import org.example.model.catalog.StockChangeReason;
 import org.example.model.common.DomainException;
 import org.example.model.order.Order;
 import org.example.model.order.OrderId;
@@ -27,7 +24,6 @@ import org.example.service.repository.IdGenerator;
 import org.example.service.repository.OrderRepository;
 import org.example.service.repository.PaymentRepository;
 import org.example.service.repository.ProductRepository;
-import org.example.service.repository.StockChangeLog;
 
 /**
  * Pays orders through the payment gateway and verifies what the gateway reports.
@@ -45,19 +41,19 @@ public class PaymentService {
     private final OrderRepository orders;
     private final PaymentRepository payments;
     private final ProductRepository products;
-    private final StockChangeLog stockLog;
+    private final StockLedger stockLedger;
     private final PaymentGateway gateway;
     private final IdGenerator ids;
     private final Clock clock;
 
     public PaymentService(AuthService auth, OrderRepository orders, PaymentRepository payments,
-            ProductRepository products, StockChangeLog stockLog,
+            ProductRepository products, StockLedger stockLedger,
             PaymentGateway gateway, IdGenerator ids, Clock clock) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.orders = Objects.requireNonNull(orders, "orders");
         this.payments = Objects.requireNonNull(payments, "payments");
         this.products = Objects.requireNonNull(products, "products");
-        this.stockLog = Objects.requireNonNull(stockLog, "stockLog");
+        this.stockLedger = Objects.requireNonNull(stockLedger, "stockLedger");
         this.gateway = Objects.requireNonNull(gateway, "gateway");
         this.ids = Objects.requireNonNull(ids, "ids");
         this.clock = Objects.requireNonNull(clock, "clock");
@@ -176,10 +172,7 @@ public class PaymentService {
 
     private void sellLine(OrderLine line) {
         Product product = products.findById(line.productId()).orElseThrow();
-        Stock before = product.stock();
-        product.recordSale(line.quantity());
-        stockLog.record(new StockChange(product.id(), before, product.stock(),
-                StockChangeReason.ORDER_PAYMENT, null, now()));
+        stockLedger.sell(product, line.quantity());
     }
 
     private void abandonPendingAttempts(OrderId orderId) {

@@ -1,23 +1,17 @@
 package org.example.service;
 
-import java.time.Clock;
-import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
 import org.example.model.catalog.Product;
 import org.example.model.catalog.ProductId;
-import org.example.model.catalog.Stock;
 import org.example.model.catalog.StockChange;
-import org.example.model.catalog.StockChangeReason;
 import org.example.model.common.DomainException;
-import org.example.model.common.Quantity;
 import org.example.model.user.SessionToken;
 import org.example.model.user.User;
 import org.example.service.exception.NotFoundException;
 import org.example.service.repository.ProductRepository;
-import org.example.service.repository.StockChangeLog;
 
 /**
  * Lets managers inspect and change the warehouse stock.
@@ -29,15 +23,13 @@ public class InventoryService {
 
     private final AuthService auth;
     private final ProductRepository products;
-    private final StockChangeLog stockLog;
-    private final Clock clock;
+    private final StockLedger stockLedger;
 
     public InventoryService(AuthService auth, ProductRepository products,
-            StockChangeLog stockLog, Clock clock) {
+            StockLedger stockLedger) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.products = Objects.requireNonNull(products, "products");
-        this.stockLog = Objects.requireNonNull(stockLog, "stockLog");
-        this.clock = Objects.requireNonNull(clock, "clock");
+        this.stockLedger = Objects.requireNonNull(stockLedger, "stockLedger");
     }
 
     /**
@@ -67,20 +59,7 @@ public class InventoryService {
         Product product = products.findById(productId)
                 .orElseThrow(() -> new NotFoundException("Product " + productId
                         + " was not found."));
-        if (delta == 0) {
-            throw new DomainException("The stock change must not be zero.");
-        }
-        Stock before = product.stock();
-        StockChangeReason reason;
-        if (delta > 0) {
-            product.increaseStock(new Quantity(delta));
-            reason = StockChangeReason.MANUAL_INCREASE;
-        } else {
-            product.decreaseStock(new Quantity(-delta));
-            reason = StockChangeReason.MANUAL_DECREASE;
-        }
-        stockLog.record(new StockChange(productId, before, product.stock(), reason,
-                manager.id(), LocalDateTime.now(clock)));
+        stockLedger.adjust(product, delta, manager.id());
         return product;
     }
 
@@ -90,6 +69,6 @@ public class InventoryService {
         if (!products.existsById(productId)) {
             throw new NotFoundException("Product " + productId + " was not found.");
         }
-        return stockLog.historyOf(productId);
+        return stockLedger.historyOf(productId);
     }
 }
