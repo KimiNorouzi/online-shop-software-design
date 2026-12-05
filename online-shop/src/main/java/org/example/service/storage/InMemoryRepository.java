@@ -8,6 +8,8 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import org.example.service.repository.Repository;
+
 /**
  * Keeps objects of one type in memory, indexed by their identity.
  *
@@ -17,7 +19,7 @@ import java.util.function.Predicate;
  * @param <I> the identity type
  * @param <T> the stored type
  */
-public class InMemoryRepository<I, T> {
+public class InMemoryRepository<I, T> implements Repository<I, T> {
 
     private final Map<I, T> records = new LinkedHashMap<>();
     private final Function<T, I> idOf;
@@ -33,21 +35,25 @@ public class InMemoryRepository<I, T> {
      * <p>MODIFIES: this.
      * EFFECTS: After the call findById(id of record) returns record. Returns record.
      */
+    @Override
     public T save(T record) {
         Objects.requireNonNull(record, "record");
         records.put(idOf.apply(record), record);
         return record;
     }
 
+    @Override
     public Optional<T> findById(I id) {
         return Optional.ofNullable(records.get(id));
     }
 
+    @Override
     public boolean existsById(I id) {
         return records.containsKey(id);
     }
 
     /** Returns all stored objects in insertion order, as an unmodifiable snapshot. */
+    @Override
     public List<T> findAll() {
         return List.copyOf(records.values());
     }

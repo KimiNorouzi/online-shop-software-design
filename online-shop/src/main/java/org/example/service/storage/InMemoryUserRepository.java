@@ -7,18 +7,22 @@ import org.example.model.user.Email;
 import org.example.model.user.PhoneNumber;
 import org.example.model.user.User;
 import org.example.model.user.UserId;
+import org.example.service.repository.UserRepository;
 
 /** Stores user accounts and finds them by their login identifiers. */
-public class UserRepository extends InMemoryRepository<UserId, User> {
+public class InMemoryUserRepository extends InMemoryRepository<UserId, User>
+        implements UserRepository {
 
-    public UserRepository() {
+    public InMemoryUserRepository() {
         super(User::id);
     }
 
+    @Override
     public Optional<User> findByEmail(Email email) {
         return findFirst(user -> user.email().filter(email::equals).isPresent());
     }
 
+    @Override
     public Optional<User> findByPhone(PhoneNumber phone) {
         return findFirst(user -> user.phone().filter(phone::equals).isPresent());
     }
@@ -29,6 +33,7 @@ public class UserRepository extends InMemoryRepository<UserId, User> {
      * <p>EFFECTS: Returns empty if the text is neither a valid e-mail nor a valid mobile
      * number, or if no account uses it.
      */
+    @Override
     public Optional<User> findByLoginIdentifier(String identifier) {
         try {
             return Email.looksLikeEmail(identifier)

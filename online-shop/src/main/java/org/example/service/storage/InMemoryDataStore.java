@@ -1,42 +1,39 @@
 package org.example.service.storage;
 
-import org.example.model.cart.ShoppingCart;
-import org.example.model.catalog.Category;
-import org.example.model.catalog.CategoryId;
-import org.example.model.catalog.Product;
-import org.example.model.catalog.ProductId;
-import org.example.model.order.OrderDraft;
-import org.example.model.user.PasswordResetCode;
-import org.example.model.user.Session;
-import org.example.model.user.SessionToken;
-import org.example.model.user.UserId;
+import org.example.service.repository.CartRepository;
+import org.example.service.repository.CategoryRepository;
+import org.example.service.repository.IdGenerator;
+import org.example.service.repository.OrderDraftRepository;
+import org.example.service.repository.OrderRepository;
+import org.example.service.repository.PaymentRepository;
+import org.example.service.repository.ProductRepository;
+import org.example.service.repository.ResetCodeRepository;
+import org.example.service.repository.ReviewRepository;
+import org.example.service.repository.SessionRepository;
+import org.example.service.repository.StockChangeLog;
+import org.example.service.repository.UserRepository;
 
 /**
  * Groups every in-memory collection of the application in one place.
  *
- * <p>It is only used when the application is wired together; each service receives just the
- * repositories it needs.
+ * <p>It is only used when the application is wired together. Its accessors return the
+ * repository interfaces, so the services that receive them never learn that the data lives
+ * in memory; a database-backed store could replace this class without touching them.
  */
 public class InMemoryDataStore {
 
-    private final IdGenerator ids = new IdGenerator();
-    private final UserRepository users = new UserRepository();
-    private final InMemoryRepository<SessionToken, Session> sessions =
-            new InMemoryRepository<>(Session::token);
-    private final InMemoryRepository<UserId, PasswordResetCode> resetCodes =
-            new InMemoryRepository<>(PasswordResetCode::userId);
-    private final InMemoryRepository<CategoryId, Category> categories =
-            new InMemoryRepository<>(Category::id);
-    private final InMemoryRepository<ProductId, Product> products =
-            new InMemoryRepository<>(Product::id);
-    private final InMemoryRepository<UserId, ShoppingCart> carts =
-            new InMemoryRepository<>(ShoppingCart::owner);
-    private final InMemoryRepository<UserId, OrderDraft> drafts =
-            new InMemoryRepository<>(OrderDraft::customerId);
-    private final OrderRepository orders = new OrderRepository();
-    private final PaymentRepository payments = new PaymentRepository();
-    private final ReviewRepository reviews = new ReviewRepository();
-    private final StockChangeLog stockLog = new StockChangeLog();
+    private final IdGenerator ids = new SequentialIdGenerator();
+    private final UserRepository users = new InMemoryUserRepository();
+    private final SessionRepository sessions = new InMemorySessionRepository();
+    private final ResetCodeRepository resetCodes = new InMemoryResetCodeRepository();
+    private final CategoryRepository categories = new InMemoryCategoryRepository();
+    private final ProductRepository products = new InMemoryProductRepository();
+    private final CartRepository carts = new InMemoryCartRepository();
+    private final OrderDraftRepository drafts = new InMemoryOrderDraftRepository();
+    private final OrderRepository orders = new InMemoryOrderRepository();
+    private final PaymentRepository payments = new InMemoryPaymentRepository();
+    private final ReviewRepository reviews = new InMemoryReviewRepository();
+    private final StockChangeLog stockLog = new InMemoryStockChangeLog();
 
     public IdGenerator ids() {
         return ids;
@@ -46,27 +43,27 @@ public class InMemoryDataStore {
         return users;
     }
 
-    public InMemoryRepository<SessionToken, Session> sessions() {
+    public SessionRepository sessions() {
         return sessions;
     }
 
-    public InMemoryRepository<UserId, PasswordResetCode> resetCodes() {
+    public ResetCodeRepository resetCodes() {
         return resetCodes;
     }
 
-    public InMemoryRepository<CategoryId, Category> categories() {
+    public CategoryRepository categories() {
         return categories;
     }
 
-    public InMemoryRepository<ProductId, Product> products() {
+    public ProductRepository products() {
         return products;
     }
 
-    public InMemoryRepository<UserId, ShoppingCart> carts() {
+    public CartRepository carts() {
         return carts;
     }
 
-    public InMemoryRepository<UserId, OrderDraft> drafts() {
+    public OrderDraftRepository drafts() {
         return drafts;
     }
 
