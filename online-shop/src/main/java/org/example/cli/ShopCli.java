@@ -11,11 +11,11 @@ public class ShopCli {
     private final ConsoleIO io;
     private final CliSession session;
     private final GuestMenu guestMenu;
-    private final CustomerMenu customerMenu;
-    private final ManagerMenu managerMenu;
+    private final MainMenu customerMenu;
+    private final MainMenu managerMenu;
 
     public ShopCli(ConsoleIO io, CliSession session, GuestMenu guestMenu,
-            CustomerMenu customerMenu, ManagerMenu managerMenu) {
+            MainMenu customerMenu, MainMenu managerMenu) {
         this.io = Objects.requireNonNull(io, "io");
         this.session = Objects.requireNonNull(session, "session");
         this.guestMenu = Objects.requireNonNull(guestMenu, "guestMenu");
