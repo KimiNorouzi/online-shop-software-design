@@ -1,0 +1,63 @@
+%% UML sequence diagram: a customer pays an order (user stories 23-25).
+%% Message names and order follow PaymentPrompt.pay -> PaymentService.payOrder in the code.
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    participant PP as :PaymentPrompt
+    participant PS as :PaymentService
+    participant AG as :AccessGuard<br/>(AuthService)
+    participant OR as :OrderRepository
+    participant PR as :PaymentRepository
+    participant GW as :PaymentGateway<br/>(SimulatedPaymentGateway)
+    participant PV as :PaymentVerifier
+    participant PRD as :ProductRepository
+    participant SL as :StockLedger
+    participant O as o:Order
+    participant P as p:Payment
+    participant E as older:Payment
+
+    C->>PP: choose "Confirm the payment"
+    PP->>+PS: payOrder(token, orderId, CONFIRM)
+    Note over PS: startPayment(token, orderId)
+    PS->>+AG: requireUser(token)
+    AG-->>-PS: customer
+    PS->>+OR: findById(orderId)
+    OR-->>-PS: o (belongs to customer, AWAITING_PAYMENT)
+    PS->>+PR: findByOrder(orderId)
+    PR-->>-PS: earlier attempts
+    loop each earlier PENDING attempt
+        PS->>E: markFailed("Replaced by a newer payment attempt.", now)
+    end
+    PS->>P: Payment.start(id, orderId, o.total(), now)
+    PS->>PR: save(p)
+    Note over PS: request = PaymentRequest(p.id, orderId, amount)
+    PS->>+GW: process(request, CONFIRM)
+    GW-->>-PS: callback (successful, paidAmount, trackingCode)
+    Note over PS: completePayment(callback)
+    PS->>+PR: findById(callback.paymentId)
+    PR-->>-PS: p (PENDING)
+    PS->>+OR: findById(p.orderId)
+    OR-->>-PS: o
+    PS->>+PV: findRejection(callback, p, o)
+    loop each rule
+        PV->>PV: rule.check(callback, p, o)
+    end
+    Note over PV: rules: GatewayApproval, AmountMatches,<br/>OrderPayable, StockAvailable
+    PV-->>-PS: rejection reason (Optional)
+    alt a rule rejected the payment
+        PS->>P: markFailed(reason, now)
+        PS-->>PP: p (FAILED)
+        PP-->>C: "Payment failed" - order stays AWAITING_PAYMENT
+    else every rule accepted it
+        loop each OrderLine of o
+            PS->>+PRD: findById(line.productId)
+            PRD-->>-PS: product
+            PS->>+SL: sell(product, line.quantity)
+            SL->>SL: product.recordSale(q), log ORDER_PAYMENT
+            SL-->>-PS: done
+        end
+        PS->>P: markSucceeded(trackingCode, now)
+        PS->>O: markPaid(now)
+        PS-->>-PP: p (SUCCEEDED)
+        PP-->>C: "Payment successful", masked tracking code
+    end
