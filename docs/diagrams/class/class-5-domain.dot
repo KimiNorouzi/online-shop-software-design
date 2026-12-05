@@ -1,0 +1,275 @@
+digraph G {
+	graph [fontname="DejaVu Sans",
+		fontsize=11,
+		label=<<b>Class Diagram 5 - Domain model</b>>,
+		labelloc=t,
+		newrank=true,
+		nodesep=0.35,
+		rankdir=BT,
+		ranksep=0.6,
+		splines=true
+	];
+	node [fontname="DejaVu Sans",
+		fontsize=9,
+		shape=plain
+	];
+	edge [color="#444444",
+		fontname="DejaVu Sans",
+		fontsize=8
+	];
+	subgraph cluster_0 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.model.cart</i>>,
+			style="rounded,dashed"
+		];
+		org_example_model_cart_CartItem	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>CartItem</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- productId: ProductId<br/>- quantity: Quantity</td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_model_cart_ShoppingCart	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ShoppingCart</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- owner: UserId<br/>- items: Map&lt;ProductId, Quantity&gt;</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» ShoppingCart(owner: UserId)<br/>+ addItem(productId: ProductId, quantity: Quantity): Quantity<br/>+ changeQuantity(productId: ProductId, <br/>&#160;&#160;&#160;&#160;newQuantity: Quantity): void<br/>+ clear(): void<br/>+ contains(productId: ProductId): boolean<br/>+ isEmpty(): boolean<br/>+ isOwnedBy(userId: UserId): boolean<br/>+ items(): List&lt;CartItem&gt;<br/>+ lineCount(): int<br/>+ owner(): UserId<br/>+ quantityOf(productId: ProductId): int<br/>+ removeItem(productId: ProductId): void<br/>+ total(prices: UnitPriceProvider): Money<br/>- checkRep(): void<br/>- requireLine(productId: ProductId): void</td></tr></table>>];
+		org_example_model_cart_UnitPriceProvider	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>UnitPriceProvider</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ unitPriceOf(productId: ProductId): Money</td></tr></table>>];
+	}
+	subgraph cluster_1 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.model.catalog</i>>,
+			style="rounded,dashed"
+		];
+		org_example_model_catalog_Category	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>Category</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>- MAX_NAME_LENGTH: int</u><br/>- id: CategoryId<br/>- name: String<br/>- description: String<br/>- active: boolean</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» Category(id: CategoryId, name: String, <br/>&#160;&#160;&#160;&#160;description: String)<br/>+ activate(): void<br/>+ deactivate(): void<br/>+ description(): String<br/>+ equals(other: Object): boolean<br/>+ hashCode(): int<br/>+ id(): CategoryId<br/>+ isActive(): boolean<br/>+ name(): String<br/>+ rename(newName: String, newDescription: String): void<br/>- applyName(newName: String, newDescription: String): void</td></tr></table>>];
+		org_example_model_catalog_CategoryId	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>CategoryId</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- value: String</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ toString(): String</td></tr></table>>];
+		org_example_model_catalog_PriceRange	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>PriceRange</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- minimum: Money<br/>- maximum: Money</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ contains(price: Money): boolean<br/>+ max(): Optional&lt;Money&gt;<br/>+ min(): Optional&lt;Money&gt;</td></tr></table>>];
+		org_example_model_catalog_Product	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>Product</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- id: ProductId<br/>- createdAt: LocalDateTime<br/>- details: ProductDetails<br/>- price: Money<br/>- stock: Stock<br/>- categoryId: CategoryId<br/>- active: boolean<br/>- unitsSold: int<br/>- ratings: RatingSummary</td></tr><tr><td align="left" balign="left" border="1" sides="t">- «create» Product(id: ProductId, details: ProductDetails, <br/>&#160;&#160;&#160;&#160;price: Money, stock: Stock, categoryId: CategoryId, <br/>&#160;&#160;&#160;&#160;createdAt: LocalDateTime)<br/>+ activate(): void<br/>+ addRating(rating: Rating): void<br/>+ averageRating(): double<br/>+ canSupply(quantity: Quantity): boolean<br/>+ categoryId(): CategoryId<br/><u>+ create(id: ProductId, details: ProductDetails, price: Money, <br/>&#160;&#160;&#160;&#160;stock: Stock, categoryId: CategoryId, <br/>&#160;&#160;&#160;&#160;createdAt: LocalDateTime): Product</u><br/>+ createdAt(): LocalDateTime<br/>+ deactivate(): void<br/>+ decreaseStock(quantity: Quantity): void<br/>+ details(): ProductDetails<br/>+ equals(other: Object): boolean<br/>+ hashCode(): int<br/>+ id(): ProductId<br/>+ increaseStock(quantity: Quantity): void<br/>+ isActive(): boolean<br/>+ isInStock(): boolean<br/>+ isPurchasable(): boolean<br/>+ name(): String<br/>+ price(): Money<br/>+ ratings(): RatingSummary<br/>+ recordSale(quantity: Quantity): void<br/>+ replaceRating(previous: Rating, next: Rating): void<br/>+ replaceStock(newStock: Stock): void<br/>+ stock(): Stock<br/>+ toString(): String<br/>+ unitsSold(): int<br/>+ update(newDetails: ProductDetails, newPrice: Money, <br/>&#160;&#160;&#160;&#160;newCategoryId: CategoryId): void</td></tr></table>>];
+		org_example_model_catalog_ProductDetails	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>ProductDetails</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- name: String<br/>- description: String<br/>- brand: String<br/>- imageUrls: List&lt;String&gt;<br/><u>- MAX_NAME_LENGTH: int</u><br/><u>- MAX_DESCRIPTION_LENGTH: int</u></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_model_catalog_ProductFilter	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>ProductFilter</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- categoryId: CategoryId<br/>- priceRange: PriceRange<br/>- brand: String<br/>- minRating: Rating<br/>- inStockOnly: boolean</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ category(): Optional&lt;CategoryId&gt;<br/>+ matches(product: Product): boolean<br/><u>+ none(): ProductFilter</u><br/>+ onlyInStock(newInStockOnly: boolean): ProductFilter<br/>+ withBrand(newBrand: String): ProductFilter<br/>+ withCategory(newCategoryId: CategoryId): ProductFilter<br/>+ withMinRating(newMinRating: Rating): ProductFilter<br/>+ withPriceRange(newPriceRange: PriceRange): ProductFilter<br/>- matchesBrand(product: Product): boolean<br/>- matchesCategory(product: Product): boolean</td></tr></table>>];
+		org_example_model_catalog_ProductId	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>ProductId</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- value: String</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ toString(): String</td></tr></table>>];
+		org_example_model_catalog_RatingSummary	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>RatingSummary</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- count: int<br/>- total: int<br/><u>+ NONE: RatingSummary</u></td></tr><tr><td align="left" balign="left" border="1" sides="t">+ add(rating: Rating): RatingSummary<br/>+ average(): double<br/>+ replace(previous: Rating, next: Rating): RatingSummary</td></tr></table>>];
+		org_example_model_catalog_SearchQuery	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>SearchQuery</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- text: String<br/><u>+ MAX_LENGTH: int</u></td></tr><tr><td align="left" balign="left" border="1" sides="t">+ matches(product: Product): boolean<br/><u>- contains(haystack: String, needle: String): boolean</u></td></tr></table>>];
+		org_example_model_catalog_SortOption	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3EEFA" color="#555555"><tr><td><font point-size="8">«enumeration»</font><br/><b>SortOption</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">CHEAPEST<br/>MOST_EXPENSIVE<br/>NEWEST<br/>MOST_POPULAR<br/>HIGHEST_RATED</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ comparator(): Comparator&lt;Product&gt;</td></tr></table>>];
+		org_example_model_catalog_Stock	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>Stock</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- units: int<br/><u>+ EMPTY: Stock</u></td></tr><tr><td align="left" balign="left" border="1" sides="t">+ covers(quantity: Quantity): boolean<br/>+ decrease(quantity: Quantity): Stock<br/>+ increase(quantity: Quantity): Stock<br/>+ isEmpty(): boolean<br/>+ toString(): String</td></tr></table>>];
+		org_example_model_catalog_StockChange	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>StockChange</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- productId: ProductId<br/>- previousStock: Stock<br/>- newStock: Stock<br/>- reason: StockChangeReason<br/>- changedBy: UserId<br/>- changedAt: LocalDateTime</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ changedByUser(): Optional&lt;UserId&gt;<br/>+ delta(): int</td></tr></table>>];
+		org_example_model_catalog_StockChangeReason	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3EEFA" color="#555555"><tr><td><font point-size="8">«enumeration»</font><br/><b>StockChangeReason</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">INITIAL_STOCK<br/>MANUAL_INCREASE<br/>MANUAL_DECREASE<br/>MANUAL_EDIT<br/>ORDER_PAYMENT</td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+	}
+	subgraph cluster_2 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.model.common</i>>,
+			style="rounded,dashed"
+		];
+		org_example_model_common_DomainException	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>DomainException</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>- serialVersionUID: long</u></td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» DomainException(message: String)</td></tr></table>>];
+		org_example_model_common_Money	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>Money</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- amount: BigDecimal<br/><u>+ ZERO: Money</u></td></tr><tr><td align="left" balign="left" border="1" sides="t">+ compareTo(other: Money): int<br/>+ isGreaterThan(other: Money): boolean<br/>+ isLessThan(other: Money): boolean<br/>+ minus(other: Money): Money<br/><u>+ of(toman: long): Money</u><br/>+ plus(other: Money): Money<br/>+ times(quantity: Quantity): Money<br/>+ toString(): String</td></tr></table>>];
+		org_example_model_common_Quantity	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>Quantity</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- value: int<br/><u>+ ONE: Quantity</u></td></tr><tr><td align="left" balign="left" border="1" sides="t">+ plus(other: Quantity): Quantity<br/>+ toString(): String</td></tr></table>>];
+	}
+	subgraph cluster_3 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.model.order</i>>,
+			style="rounded,dashed"
+		];
+		org_example_model_order_Order	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>Order</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- id: OrderId<br/>- customerId: UserId<br/>- lines: List&lt;OrderLine&gt;<br/>- shippingAddress: AddressDetails<br/>- total: Money<br/>- placedAt: LocalDateTime<br/>- status: OrderStatus<br/>- paidAt: LocalDateTime<br/>- updatedAt: LocalDateTime</td></tr><tr><td align="left" balign="left" border="1" sides="t">- «create» Order(id: OrderId, draft: OrderDraft, <br/>&#160;&#160;&#160;&#160;placedAt: LocalDateTime)<br/>+ belongsTo(userId: UserId): boolean<br/>+ contains(productId: ProductId): boolean<br/>+ customerId(): UserId<br/>+ equals(other: Object): boolean<br/>+ hashCode(): int<br/>+ id(): OrderId<br/>+ isPayable(): boolean<br/>+ lines(): List&lt;OrderLine&gt;<br/>+ markPaid(now: LocalDateTime): void<br/>+ moveTo(next: OrderStatus, now: LocalDateTime): void<br/>+ paidAt(): Optional&lt;LocalDateTime&gt;<br/><u>+ place(id: OrderId, draft: OrderDraft, <br/>&#160;&#160;&#160;&#160;placedAt: LocalDateTime): Order</u><br/>+ placedAt(): LocalDateTime<br/>+ shippingAddress(): AddressDetails<br/>+ status(): OrderStatus<br/>+ total(): Money<br/>+ unitCount(): int<br/>+ updatedAt(): LocalDateTime<br/>- checkRep(): void</td></tr></table>>];
+		org_example_model_order_OrderDraft	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>OrderDraft</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- customerId: UserId<br/>- lines: List&lt;OrderLine&gt;<br/>- shippingAddress: AddressDetails</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» OrderDraft(customerId: UserId, <br/>&#160;&#160;&#160;&#160;lines: List&lt;OrderLine&gt;)<br/>+ chooseShippingAddress(address: AddressDetails): void<br/>+ customerId(): UserId<br/>+ isReadyToPlace(): boolean<br/>+ lines(): List&lt;OrderLine&gt;<br/>+ shippingAddress(): Optional&lt;AddressDetails&gt;<br/>+ total(): Money</td></tr></table>>];
+		org_example_model_order_OrderId	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>OrderId</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- value: String</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ toString(): String</td></tr></table>>];
+		org_example_model_order_OrderLine	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>OrderLine</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- productId: ProductId<br/>- productName: String<br/>- unitPrice: Money<br/>- quantity: Quantity</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ lineTotal(): Money</td></tr></table>>];
+		org_example_model_order_OrderStatus	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3EEFA" color="#555555"><tr><td><font point-size="8">«enumeration»</font><br/><b>OrderStatus</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">AWAITING_PAYMENT<br/>PAID<br/>PROCESSING<br/>SHIPPED<br/>DELIVERED<br/>CANCELLED</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ canMoveTo(next: OrderStatus): boolean<br/>+ isPaid(): boolean<br/>+ isPayable(): boolean<br/>+ nextStates(): Set&lt;OrderStatus&gt;</td></tr></table>>];
+	}
+	subgraph cluster_4 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.model.payment</i>>,
+			style="rounded,dashed"
+		];
+		org_example_model_payment_Payment	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>Payment</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>- VISIBLE_TRACKING_DIGITS: int</u><br/>- id: PaymentId<br/>- orderId: OrderId<br/>- amount: Money<br/>- startedAt: LocalDateTime<br/>- status: PaymentStatus<br/>- trackingCode: String<br/>- failureReason: String<br/>- completedAt: LocalDateTime</td></tr><tr><td align="left" balign="left" border="1" sides="t">- «create» Payment(id: PaymentId, orderId: OrderId, <br/>&#160;&#160;&#160;&#160;amount: Money, startedAt: LocalDateTime)<br/>+ amount(): Money<br/>+ completedAt(): Optional&lt;LocalDateTime&gt;<br/>+ failureReason(): Optional&lt;String&gt;<br/>+ id(): PaymentId<br/>+ isPending(): boolean<br/>+ isSucceeded(): boolean<br/>+ markFailed(reason: String, now: LocalDateTime): void<br/>+ markSucceeded(gatewayTrackingCode: String, <br/>&#160;&#160;&#160;&#160;now: LocalDateTime): void<br/>+ maskedTrackingCode(): String<br/>+ orderId(): OrderId<br/><u>+ start(id: PaymentId, orderId: OrderId, amount: Money, <br/>&#160;&#160;&#160;&#160;startedAt: LocalDateTime): Payment</u><br/>+ startedAt(): LocalDateTime<br/>+ status(): PaymentStatus<br/>- checkRep(): void<br/>- complete(finalStatus: PaymentStatus, now: LocalDateTime): void<br/>- requirePending(): void</td></tr></table>>];
+		org_example_model_payment_PaymentId	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>PaymentId</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- value: String</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ toString(): String</td></tr></table>>];
+		org_example_model_payment_PaymentStatus	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3EEFA" color="#555555"><tr><td><font point-size="8">«enumeration»</font><br/><b>PaymentStatus</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">PENDING<br/>SUCCEEDED<br/>FAILED</td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+	}
+	subgraph cluster_5 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.model.review</i>>,
+			style="rounded,dashed"
+		];
+		org_example_model_review_Rating	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>Rating</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- stars: int<br/><u>+ MIN: int</u><br/><u>+ MAX: int</u></td></tr><tr><td align="left" balign="left" border="1" sides="t">+ toString(): String</td></tr></table>>];
+		org_example_model_review_Review	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>Review</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- id: ReviewId<br/>- productId: ProductId<br/>- authorId: UserId<br/>- authorName: ReviewerName<br/>- createdAt: LocalDateTime<br/>- rating: Rating<br/>- comment: ReviewText<br/>- updatedAt: LocalDateTime</td></tr><tr><td align="left" balign="left" border="1" sides="t">- «create» Review(id: ReviewId, productId: ProductId, <br/>&#160;&#160;&#160;&#160;authorId: UserId, authorName: ReviewerName, rating: Rating, <br/>&#160;&#160;&#160;&#160;comment: ReviewText, createdAt: LocalDateTime)<br/>+ authorId(): UserId<br/>+ authorName(): ReviewerName<br/>+ comment(): Optional&lt;ReviewText&gt;<br/>+ createdAt(): LocalDateTime<br/>+ hasComment(): boolean<br/>+ id(): ReviewId<br/>+ isWrittenBy(userId: UserId): boolean<br/><u>+ ofComment(id: ReviewId, productId: ProductId, <br/>&#160;&#160;&#160;&#160;authorId: UserId, authorName: ReviewerName, <br/>&#160;&#160;&#160;&#160;comment: ReviewText, now: LocalDateTime): Review</u><br/><u>+ ofRating(id: ReviewId, productId: ProductId, <br/>&#160;&#160;&#160;&#160;authorId: UserId, authorName: ReviewerName, rating: Rating, <br/>&#160;&#160;&#160;&#160;now: LocalDateTime): Review</u><br/>+ productId(): ProductId<br/>+ rate(newRating: Rating, now: LocalDateTime): Optional&lt;Rating&gt;<br/>+ rating(): Optional&lt;Rating&gt;<br/>+ updatedAt(): LocalDateTime<br/>+ writeComment(newComment: ReviewText, now: LocalDateTime): void<br/>- checkRep(): void<br/>- touch(now: LocalDateTime): void</td></tr></table>>];
+		org_example_model_review_ReviewId	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>ReviewId</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- value: String</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ toString(): String</td></tr></table>>];
+		org_example_model_review_ReviewText	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>ReviewText</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- value: String<br/><u>+ MAX_LENGTH: int</u></td></tr><tr><td align="left" balign="left" border="1" sides="t">+ toString(): String</td></tr></table>>];
+		org_example_model_review_ReviewerName	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>ReviewerName</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- value: String</td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>+ fromFullName(fullName: String): ReviewerName</u><br/>+ toString(): String</td></tr></table>>];
+	}
+	subgraph cluster_6 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.model.user</i>>,
+			style="rounded,dashed"
+		];
+		org_example_model_user_Address	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>Address</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- id: AddressId<br/>- details: AddressDetails</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» Address(id: AddressId, details: AddressDetails)<br/>+ details(): AddressDetails<br/>+ equals(other: Object): boolean<br/>+ hashCode(): int<br/>+ id(): AddressId<br/>~ update(newDetails: AddressDetails): void</td></tr></table>>];
+		org_example_model_user_AddressDetails	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>AddressDetails</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- title: String<br/>- recipientName: String<br/>- phone: PhoneNumber<br/>- country: String<br/>- city: String<br/>- street: String<br/>- postalCode: PostalCode<br/><u>- MAX_TEXT_LENGTH: int</u></td></tr><tr><td align="left" balign="left" border="1" sides="t">+ toSingleLine(): String<br/><u>- requireText(text: String, fieldName: String): String</u></td></tr></table>>];
+		org_example_model_user_AddressId	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>AddressId</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- value: String</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ toString(): String</td></tr></table>>];
+		org_example_model_user_Email	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>Email</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- value: String<br/><u>- EMAIL_PATTERN: Pattern</u></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>+ looksLikeEmail(text: String): boolean</u><br/>+ toString(): String</td></tr></table>>];
+		org_example_model_user_PasswordHash	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>PasswordHash</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- hash: String<br/>- salt: String</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ toString(): String</td></tr></table>>];
+		org_example_model_user_PasswordPolicy	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>PasswordPolicy</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>+ MIN_LENGTH: int</u><br/><u>+ MAX_LENGTH: int</u></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>+ validate(rawPassword: String): void</u></td></tr></table>>];
+		org_example_model_user_PasswordResetCode	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>PasswordResetCode</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- userId: UserId<br/>- code: String<br/>- expiresAt: LocalDateTime<br/>- used: boolean</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» PasswordResetCode(userId: UserId, code: String, <br/>&#160;&#160;&#160;&#160;expiresAt: LocalDateTime)<br/>+ accepts(candidate: String, now: LocalDateTime): boolean<br/>+ code(): String<br/>+ consume(candidate: String, now: LocalDateTime): void<br/>+ expiresAt(): LocalDateTime<br/>+ userId(): UserId</td></tr></table>>];
+		org_example_model_user_PhoneNumber	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>PhoneNumber</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- value: String<br/><u>- MOBILE_PATTERN: Pattern</u></td></tr><tr><td align="left" balign="left" border="1" sides="t">+ toString(): String<br/><u>- normalize(raw: String): String</u></td></tr></table>>];
+		org_example_model_user_PostalCode	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>PostalCode</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- value: String<br/><u>- POSTAL_CODE_PATTERN: Pattern</u></td></tr><tr><td align="left" balign="left" border="1" sides="t">+ toString(): String</td></tr></table>>];
+		org_example_model_user_Role	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3EEFA" color="#555555"><tr><td><font point-size="8">«enumeration»</font><br/><b>Role</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">CUSTOMER<br/>MANAGER</td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_model_user_Session	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>Session</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- token: SessionToken<br/>- userId: UserId<br/>- startedAt: LocalDateTime<br/>- endedAt: LocalDateTime</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» Session(token: SessionToken, userId: UserId, <br/>&#160;&#160;&#160;&#160;startedAt: LocalDateTime)<br/>+ end(endTime: LocalDateTime): void<br/>+ isActive(): boolean<br/>+ startedAt(): LocalDateTime<br/>+ token(): SessionToken<br/>+ userId(): UserId</td></tr></table>>];
+		org_example_model_user_SessionToken	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>SessionToken</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- value: String</td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_model_user_User	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>User</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>- MAX_NAME_LENGTH: int</u><br/>- id: UserId<br/>- role: Role<br/>- registeredAt: LocalDateTime<br/>- addresses: Map&lt;AddressId, Address&gt;<br/>- fullName: String<br/>- email: Email<br/>- phone: PhoneNumber<br/>- passwordHash: PasswordHash<br/>- defaultAddressId: AddressId</td></tr><tr><td align="left" balign="left" border="1" sides="t">- «create» User(id: UserId, fullName: String, email: Email, <br/>&#160;&#160;&#160;&#160;phone: PhoneNumber, passwordHash: PasswordHash, role: Role, <br/>&#160;&#160;&#160;&#160;registeredAt: LocalDateTime)<br/>+ addAddress(address: Address, makeDefault: boolean): void<br/>+ address(addressId: AddressId): Address<br/>+ addresses(): List&lt;Address&gt;<br/>+ changePassword(newHash: PasswordHash): void<br/>+ defaultAddress(): Optional&lt;Address&gt;<br/>+ email(): Optional&lt;Email&gt;<br/>+ equals(other: Object): boolean<br/>+ fullName(): String<br/>+ hashCode(): int<br/>+ id(): UserId<br/>+ isDefaultAddress(addressId: AddressId): boolean<br/>+ isManager(): boolean<br/>+ markDefaultAddress(addressId: AddressId): void<br/>+ passwordHash(): PasswordHash<br/>+ phone(): Optional&lt;PhoneNumber&gt;<br/>+ profile(): UserProfile<br/><u>+ register(id: UserId, fullName: String, email: Email, <br/>&#160;&#160;&#160;&#160;phone: PhoneNumber, passwordHash: PasswordHash, role: Role, <br/>&#160;&#160;&#160;&#160;registeredAt: LocalDateTime): User</u><br/>+ registeredAt(): LocalDateTime<br/>+ removeAddress(addressId: AddressId): void<br/>+ role(): Role<br/>+ toString(): String<br/>+ updateAddress(addressId: AddressId, <br/>&#160;&#160;&#160;&#160;newDetails: AddressDetails): void<br/>+ updateProfile(newFullName: String, newEmail: Email, <br/>&#160;&#160;&#160;&#160;newPhone: PhoneNumber): void<br/>- applyContactDetails(newFullName: String, newEmail: Email, <br/>&#160;&#160;&#160;&#160;newPhone: PhoneNumber): void<br/>- checkRep(): void</td></tr></table>>];
+		org_example_model_user_UserId	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>UserId</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- value: String</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ toString(): String</td></tr></table>>];
+		org_example_model_user_UserProfile	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>UserProfile</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- id: UserId<br/>- fullName: String<br/>- email: Optional&lt;Email&gt;<br/>- phone: Optional&lt;PhoneNumber&gt;<br/>- role: Role<br/>- registeredAt: LocalDateTime<br/>- addressCount: int</td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+	}
+	org_example_model_cart_CartItem -> org_example_model_catalog_Product	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" productId",
+		minlen=1,
+		style=dashed];
+	org_example_model_cart_ShoppingCart -> org_example_model_user_User	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" owner",
+		minlen=1,
+		style=dashed];
+	org_example_model_cart_UnitPriceProvider -> org_example_model_catalog_CategoryId	[style=invis];
+	org_example_model_catalog_CategoryId -> org_example_model_catalog_ProductId	[style=invis];
+	org_example_model_catalog_Product -> org_example_model_catalog_Category	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" categoryId",
+		style=dashed];
+	org_example_model_catalog_Product -> org_example_model_catalog_ProductDetails	[arrowhead=none,
+		arrowtail=diamond,
+		dir=both,
+		headlabel=1,
+		label=" details",
+		minlen=1];
+	org_example_model_catalog_Product -> org_example_model_catalog_RatingSummary	[arrowhead=none,
+		arrowtail=diamond,
+		dir=both,
+		headlabel=1,
+		label=" ratings",
+		minlen=2];
+	org_example_model_catalog_ProductFilter -> org_example_model_catalog_Category	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" categoryId",
+		style=dashed];
+	org_example_model_catalog_ProductFilter -> org_example_model_catalog_PriceRange	[arrowhead=none,
+		arrowtail=diamond,
+		dir=both,
+		headlabel=1,
+		label=" priceRange",
+		minlen=1];
+	org_example_model_catalog_ProductId -> org_example_model_catalog_SearchQuery	[style=invis];
+	org_example_model_catalog_SearchQuery -> org_example_model_catalog_SortOption	[style=invis];
+	org_example_model_catalog_Stock -> org_example_model_catalog_StockChangeReason	[style=invis];
+	org_example_model_catalog_StockChange -> org_example_model_catalog_Product	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" productId",
+		style=dashed];
+	org_example_model_catalog_StockChange -> org_example_model_user_User	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" changedBy",
+		style=dashed];
+	org_example_model_catalog_StockChangeReason -> org_example_model_common_DomainException	[style=invis];
+	org_example_model_common_DomainException -> org_example_model_common_Money	[style=invis];
+	org_example_model_common_Money -> org_example_model_common_Quantity	[style=invis];
+	org_example_model_order_Order -> org_example_model_order_OrderLine	[arrowhead=none,
+		arrowtail=diamond,
+		dir=both,
+		headlabel="*",
+		label=" lines"];
+	org_example_model_order_Order -> org_example_model_user_AddressDetails	[arrowhead=none,
+		arrowtail=diamond,
+		dir=both,
+		headlabel=1,
+		label=" shippingAddress"];
+	org_example_model_order_Order -> org_example_model_user_User	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" customerId",
+		style=dashed];
+	org_example_model_order_OrderDraft -> org_example_model_order_OrderLine	[arrowhead=none,
+		arrowtail=diamond,
+		dir=both,
+		headlabel="*",
+		label=" lines"];
+	org_example_model_order_OrderDraft -> org_example_model_user_AddressDetails	[arrowhead=none,
+		arrowtail=diamond,
+		dir=both,
+		headlabel=1,
+		label=" shippingAddress"];
+	org_example_model_order_OrderDraft -> org_example_model_user_User	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" customerId",
+		style=dashed];
+	org_example_model_order_OrderId -> org_example_model_order_OrderStatus	[style=invis];
+	org_example_model_order_OrderLine -> org_example_model_catalog_Product	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" productId",
+		style=dashed];
+	org_example_model_order_OrderStatus -> org_example_model_payment_PaymentId	[style=invis];
+	org_example_model_payment_Payment -> org_example_model_order_Order	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" orderId",
+		minlen=1,
+		style=dashed];
+	org_example_model_payment_PaymentId -> org_example_model_payment_PaymentStatus	[style=invis];
+	org_example_model_payment_PaymentStatus -> org_example_model_review_Rating	[style=invis];
+	org_example_model_review_Review -> org_example_model_catalog_Product	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" productId",
+		style=dashed];
+	org_example_model_review_Review -> org_example_model_user_User	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" authorId",
+		style=dashed];
+	org_example_model_review_ReviewId -> org_example_model_review_ReviewText	[style=invis];
+	org_example_model_review_ReviewText -> org_example_model_review_ReviewerName	[style=invis];
+	org_example_model_review_ReviewerName -> org_example_model_user_AddressId	[style=invis];
+	org_example_model_user_Address -> org_example_model_user_AddressDetails	[arrowhead=none,
+		arrowtail=diamond,
+		dir=both,
+		headlabel=1,
+		label=" details"];
+	org_example_model_user_AddressId -> org_example_model_user_Email	[style=invis];
+	org_example_model_user_PasswordPolicy -> org_example_model_user_PhoneNumber	[style=invis];
+	org_example_model_user_PasswordResetCode -> org_example_model_user_User	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" userId",
+		minlen=2,
+		style=dashed];
+	org_example_model_user_PhoneNumber -> org_example_model_user_PostalCode	[style=invis];
+	org_example_model_user_PostalCode -> org_example_model_user_Role	[style=invis];
+	org_example_model_user_Role -> org_example_model_user_SessionToken	[style=invis];
+	org_example_model_user_Session -> org_example_model_user_User	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" userId",
+		minlen=3,
+		style=dashed];
+	org_example_model_user_User -> org_example_model_user_Address	[arrowhead=vee,
+		constraint=true,
+		headlabel="*",
+		label=" addresses"];
+	org_example_model_user_User -> org_example_model_user_Address	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" defaultAddressId",
+		style=dashed];
+	org_example_model_user_User -> org_example_model_user_PasswordHash	[arrowhead=none,
+		arrowtail=diamond,
+		dir=both,
+		headlabel=1,
+		label=" passwordHash",
+		minlen=1];
+	org_example_model_user_UserProfile -> org_example_model_user_User	[arrowhead=vee,
+		color="#777777",
+		headlabel=1,
+		label=" id",
+		minlen=4,
+		style=dashed];
+}

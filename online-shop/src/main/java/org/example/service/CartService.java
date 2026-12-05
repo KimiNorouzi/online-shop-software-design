@@ -15,7 +15,8 @@ import org.example.model.user.UserId;
 import org.example.service.dto.CartLineView;
 import org.example.service.dto.CartView;
 import org.example.service.exception.NotFoundException;
-import org.example.service.storage.InMemoryRepository;
+import org.example.service.repository.CartRepository;
+import org.example.service.repository.ProductRepository;
 
 /**
  * Manages the shopping cart of the logged-in customer.
@@ -25,12 +26,12 @@ import org.example.service.storage.InMemoryRepository;
  */
 public class CartService {
 
-    private final AuthService auth;
-    private final InMemoryRepository<UserId, ShoppingCart> carts;
-    private final InMemoryRepository<ProductId, Product> products;
+    private final AccessGuard auth;
+    private final CartRepository carts;
+    private final ProductRepository products;
 
-    public CartService(AuthService auth, InMemoryRepository<UserId, ShoppingCart> carts,
-            InMemoryRepository<ProductId, Product> products) {
+    public CartService(AccessGuard auth, CartRepository carts,
+            ProductRepository products) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.carts = Objects.requireNonNull(carts, "carts");
         this.products = Objects.requireNonNull(products, "products");

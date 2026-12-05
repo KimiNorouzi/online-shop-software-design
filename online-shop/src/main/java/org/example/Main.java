@@ -29,7 +29,7 @@ public final class Main {
     }
 
     private static void printBanner(ConsoleIO io, boolean withSampleData) {
-        io.println("Online Shop - Software Design Principles project, phase 1 part 2");
+        io.println("Online Shop - Software Design Principles project, phase 2");
         if (withSampleData) {
             io.println("Sample accounts:");
             io.println("  manager : " + SampleDataLoader.MANAGER_LOGIN + " / "

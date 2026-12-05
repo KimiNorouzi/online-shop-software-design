@@ -18,10 +18,10 @@ import org.example.model.user.SessionToken;
 import org.example.model.user.User;
 import org.example.service.dto.ReviewView;
 import org.example.service.exception.NotFoundException;
-import org.example.service.storage.IdGenerator;
-import org.example.service.storage.InMemoryRepository;
-import org.example.service.storage.OrderRepository;
-import org.example.service.storage.ReviewRepository;
+import org.example.service.repository.IdGenerator;
+import org.example.service.repository.OrderRepository;
+import org.example.service.repository.ProductRepository;
+import org.example.service.repository.ReviewRepository;
 
 /**
  * Lets customers who bought a product rate it and comment on it.
@@ -31,15 +31,15 @@ import org.example.service.storage.ReviewRepository;
  */
 public class ReviewService {
 
-    private final AuthService auth;
+    private final AccessGuard auth;
     private final ReviewRepository reviews;
-    private final InMemoryRepository<ProductId, Product> products;
+    private final ProductRepository products;
     private final OrderRepository orders;
     private final IdGenerator ids;
     private final Clock clock;
 
-    public ReviewService(AuthService auth, ReviewRepository reviews,
-            InMemoryRepository<ProductId, Product> products, OrderRepository orders,
+    public ReviewService(AccessGuard auth, ReviewRepository reviews,
+            ProductRepository products, OrderRepository orders,
             IdGenerator ids, Clock clock) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.reviews = Objects.requireNonNull(reviews, "reviews");

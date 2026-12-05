@@ -12,8 +12,8 @@ import org.example.model.user.SessionToken;
 import org.example.model.user.User;
 import org.example.model.user.UserProfile;
 import org.example.service.exception.ConflictException;
-import org.example.service.storage.IdGenerator;
-import org.example.service.storage.UserRepository;
+import org.example.service.repository.IdGenerator;
+import org.example.service.repository.UserRepository;
 
 /**
  * Lets a logged-in customer view and edit the profile and manage the address book.
@@ -22,11 +22,11 @@ import org.example.service.storage.UserRepository;
  */
 public class ProfileService {
 
-    private final AuthService auth;
+    private final AccessGuard auth;
     private final UserRepository users;
     private final IdGenerator ids;
 
-    public ProfileService(AuthService auth, UserRepository users, IdGenerator ids) {
+    public ProfileService(AccessGuard auth, UserRepository users, IdGenerator ids) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.users = Objects.requireNonNull(users, "users");
         this.ids = Objects.requireNonNull(ids, "ids");

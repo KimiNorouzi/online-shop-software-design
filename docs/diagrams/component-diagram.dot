@@ -1,0 +1,70 @@
+// UML component diagram of the refactored online shop.
+// Components = groups of packages/classes; lollipops = provided interfaces;
+// dashed arrows = required interfaces («use»). All interfaces exist in the code.
+digraph Components {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=11, nodesep=0.5, ranksep=0.55, newrank=true,
+         label=<<b>Component Diagram - online-shop (after SOLID refactoring)</b>>, labelloc=t, compound=true];
+  node [fontname="DejaVu Sans", fontsize=9];
+  edge [fontname="DejaVu Sans", fontsize=8, color="#444444"];
+
+  // ---- components ----
+  node [shape=box, style="filled", fillcolor="#FFF8E7", color="#555555", margin="0.15,0.08"];
+  boot [label=<<table border="0" cellspacing="0"><tr><td align="right"><font point-size="8">«component» ⧉</font></td></tr><tr><td><b>Bootstrap</b></td></tr><tr><td><font point-size="8">Main, ApplicationContext,<br/>CliAssembler, SampleDataLoader</font></td></tr></table>>];
+  cli  [label=<<table border="0" cellspacing="0"><tr><td align="right"><font point-size="8">«component» ⧉</font></td></tr><tr><td><b>Terminal UI</b></td></tr><tr><td><font point-size="8">org.example.cli: ShopCli, MainMenu,<br/>MenuOption, GuestMenu, CatalogMenu, ...</font></td></tr></table>>];
+  auth [label=<<table border="0" cellspacing="0"><tr><td align="right"><font point-size="8">«component» ⧉</font></td></tr><tr><td><b>Authentication</b></td></tr><tr><td><font point-size="8">AuthService</font></td></tr></table>>];
+  uc   [label=<<table border="0" cellspacing="0"><tr><td align="right"><font point-size="8">«component» ⧉</font></td></tr><tr><td><b>Use-case services</b></td></tr><tr><td><font point-size="8">Registration, PasswordRecovery, Profile,<br/>Catalog, Cart, Checkout, Order, Review,<br/>Inventory, ProductAdmin services</font></td></tr></table>>];
+  pay  [label=<<table border="0" cellspacing="0"><tr><td align="right"><font point-size="8">«component» ⧉</font></td></tr><tr><td><b>Payment &amp; stock</b></td></tr><tr><td><font point-size="8">PaymentService, PaymentVerifier,<br/>verification rules, StockLedger</font></td></tr></table>>];
+  gw   [label=<<table border="0" cellspacing="0"><tr><td align="right"><font point-size="8">«component» ⧉</font></td></tr><tr><td><b>Gateway simulator</b></td></tr><tr><td><font point-size="8">SimulatedPaymentGateway</font></td></tr></table>>];
+  sec  [label=<<table border="0" cellspacing="0"><tr><td align="right"><font point-size="8">«component» ⧉</font></td></tr><tr><td><b>Security</b></td></tr><tr><td><font point-size="8">Pbkdf2PasswordHasher,<br/>SecureCodeGenerator</font></td></tr></table>>];
+  notif[label=<<table border="0" cellspacing="0"><tr><td align="right"><font point-size="8">«component» ⧉</font></td></tr><tr><td><b>Notifications</b></td></tr><tr><td><font point-size="8">NotificationOutbox</font></td></tr></table>>];
+  store[label=<<table border="0" cellspacing="0"><tr><td align="right"><font point-size="8">«component» ⧉</font></td></tr><tr><td><b>In-memory storage</b></td></tr><tr><td><font point-size="8">org.example.service.storage:<br/>InMemory*Repository, InMemoryStore,<br/>InMemoryStockChangeLog, SequentialIdGenerator</font></td></tr></table>>];
+  model[label=<<table border="0" cellspacing="0"><tr><td align="right"><font point-size="8">«component» ⧉</font></td></tr><tr><td><b>Domain model</b></td></tr><tr><td><font point-size="8">org.example.model.*: User, Product, Order,<br/>Payment, Review, value objects</font></td></tr></table>>, fillcolor="#EEF7EE"];
+
+  // ---- provided interfaces (lollipops: circle = interface offered by the attached component) ----
+  node [shape=circle, width=0.17, height=0.17, fixedsize=true, style=filled, fillcolor="#FFFFFF", color="#333333", fontsize=8, label=""];
+  iAuthn [xlabel="Authenticator"];
+  iUC [xlabel="use-case operations"];
+  iPay [xlabel="PaymentService API"];
+  iSent [xlabel="SentNotifications"];
+  iGuard [xlabel="AccessGuard"];
+  iSender [xlabel="NotificationSender"];
+  iGateway [xlabel="PaymentGateway"];
+  iHasher [xlabel="PasswordHasher"];
+  iCodes [xlabel="CodeGenerator"];
+  iRepos [xlabel="Repository interfaces\n(12 interfaces in\nservice.repository)"];
+
+  // provider -- lollipop (solid line)
+  edge [arrowhead=none, style=solid, color="#333333"];
+  iAuthn -> auth; iUC -> uc; iPay -> pay; iSent -> notif;
+  auth -> iGuard; notif -> iSender;
+  iGateway -> gw; iHasher -> sec; iCodes -> sec; iRepos -> store;
+
+  // ---- required interfaces (socket side: dashed «use») ----
+  edge [arrowhead=vee, style=dashed, color="#555555", fontsize=7];
+  cli -> iAuthn [label="«use»"]; cli -> iUC [label="«use»"]; cli -> iPay [label="«use»"]; cli -> iSent [label="«use»"];
+  uc -> iGuard [label="«use»"]; pay -> iGuard [label="«use»"];
+  uc -> iSender [label="«use»"];
+  pay -> iGateway [label="«use»"];
+  auth -> iHasher; auth -> iCodes; uc -> iHasher; uc -> iCodes;
+  gw -> iCodes [constraint=false];
+  auth -> iRepos; uc -> iRepos; pay -> iRepos;
+
+  // ---- dependencies on the domain model, and assembly ----
+  edge [arrowhead=vee, style=dashed, color="#a0a0a0", label=""];
+  auth -> model; uc -> model; pay -> model; store -> model; cli -> model;
+  edge [arrowhead=vee, style=solid, color="#7a5c2e", fontsize=7];
+  boot -> cli [label="«create»"];
+  note [shape=note, fixedsize=false, width=0, height=0, margin="0.1,0.06", style=filled, fillcolor="#FFFFF0", color="#999999", fontsize=8,
+        label="ApplicationContext creates every component\nand connects them through constructors\n(the only class that knows the concrete types)"];
+  edge [arrowhead=none, style=dotted, color="#999999", label=""];
+  boot -> note;
+  {rank=same; boot; note;}
+
+  {rank=same; cli;}
+  {rank=same; iAuthn; iUC; iPay; iSent;}
+  {rank=same; auth; uc; pay; notif;}
+  {rank=same; iGuard; iSender; iGateway; iHasher; iCodes; iRepos;}
+  {rank=same; gw; sec; store;}
+  {rank=same; model;}
+  store -> model [style=invis];
+}

@@ -13,9 +13,9 @@ import org.example.model.user.SessionToken;
 import org.example.model.user.User;
 import org.example.service.dto.ManagedOrderView;
 import org.example.service.exception.NotFoundException;
-import org.example.service.storage.OrderRepository;
-import org.example.service.storage.PaymentRepository;
-import org.example.service.storage.UserRepository;
+import org.example.service.repository.OrderRepository;
+import org.example.service.repository.PaymentRepository;
+import org.example.service.repository.UserRepository;
 
 /**
  * Shows orders to their customers and lets managers follow and advance all orders.
@@ -24,13 +24,13 @@ import org.example.service.storage.UserRepository;
  */
 public class OrderService {
 
-    private final AuthService auth;
+    private final AccessGuard auth;
     private final OrderRepository orders;
     private final PaymentRepository payments;
     private final UserRepository users;
     private final Clock clock;
 
-    public OrderService(AuthService auth, OrderRepository orders, PaymentRepository payments,
+    public OrderService(AccessGuard auth, OrderRepository orders, PaymentRepository payments,
             UserRepository users, Clock clock) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.orders = Objects.requireNonNull(orders, "orders");

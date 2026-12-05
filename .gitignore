@@ -13,3 +13,12 @@ out/
 
 # OS
 .DS_Store
+
+# LaTeX build files (docs/report)
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls

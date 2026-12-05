@@ -1,0 +1,160 @@
+digraph G {
+	graph [fontname="DejaVu Sans",
+		fontsize=11,
+		label=<<b>Class Diagram 1 - Authentication, accounts and profiles</b>>,
+		labelloc=t,
+		newrank=true,
+		nodesep=0.35,
+		rankdir=LR,
+		ranksep=0.6,
+		splines=true
+	];
+	node [fontname="DejaVu Sans",
+		fontsize=9,
+		shape=plain
+	];
+	edge [color="#444444",
+		fontname="DejaVu Sans",
+		fontsize=8
+	];
+	subgraph cluster_0 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_AccessGuard	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>AccessGuard</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ requireManager(token: SessionToken): User<br/>+ requireUser(token: SessionToken): User</td></tr></table>>];
+		org_example_service_AuthService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>AuthService</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>- TOKEN_BYTES: int</u><br/><u>- INVALID_CREDENTIALS: String</u><br/>- users: UserRepository<br/>- sessions: SessionRepository<br/>- passwordHasher: PasswordHasher<br/>- clock: Clock<br/>- codes: CodeGenerator</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» AuthService(users: UserRepository, <br/>&#160;&#160;&#160;&#160;sessions: SessionRepository, passwordHasher: PasswordHasher, <br/>&#160;&#160;&#160;&#160;codes: CodeGenerator, clock: Clock)<br/>+ isActive(token: SessionToken): boolean<br/>+ login(identifier: String, rawPassword: String): Session<br/>+ logout(token: SessionToken): void<br/>+ requireManager(token: SessionToken): User<br/>+ requireUser(token: SessionToken): User<br/><u>- isBlank(text: String): boolean</u><br/>- newToken(): SessionToken<br/>- now(): LocalDateTime<br/>- requireActiveSession(token: SessionToken): Session</td></tr></table>>];
+		org_example_service_Authenticator	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>Authenticator</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ isActive(token: SessionToken): boolean<br/>+ login(identifier: String, rawPassword: String): Session<br/>+ logout(token: SessionToken): void</td></tr></table>>];
+		org_example_service_PasswordRecoveryService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>PasswordRecoveryService</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>- RESET_CODE_LIFETIME: Duration</u><br/><u>- RESET_CODE_DIGITS: int</u><br/>- users: UserRepository<br/>- resetCodes: ResetCodeRepository<br/>- passwordHasher: PasswordHasher<br/>- notifications: NotificationSender<br/>- codes: CodeGenerator<br/>- clock: Clock</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» PasswordRecoveryService(users: UserRepository, <br/>&#160;&#160;&#160;&#160;resetCodes: ResetCodeRepository, <br/>&#160;&#160;&#160;&#160;passwordHasher: PasswordHasher, <br/>&#160;&#160;&#160;&#160;notifications: NotificationSender, codes: CodeGenerator, <br/>&#160;&#160;&#160;&#160;clock: Clock)<br/>+ requestPasswordReset(identifier: String): String<br/>+ resetPassword(identifier: String, code: String, <br/>&#160;&#160;&#160;&#160;newRawPassword: String): void<br/>- findRegisteredUser(identifier: String): User<br/>- now(): LocalDateTime</td></tr></table>>];
+		org_example_service_ProfileService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>ProfileService</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- auth: AccessGuard<br/>- users: UserRepository<br/>- ids: IdGenerator</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» ProfileService(auth: AccessGuard, <br/>&#160;&#160;&#160;&#160;users: UserRepository, ids: IdGenerator)<br/>+ addAddress(token: SessionToken, details: AddressDetails, <br/>&#160;&#160;&#160;&#160;makeDefault: boolean): Address<br/>+ isDefaultAddress(token: SessionToken, <br/>&#160;&#160;&#160;&#160;addressId: AddressId): boolean<br/>+ listAddresses(token: SessionToken): List&lt;Address&gt;<br/>+ removeAddress(token: SessionToken, addressId: AddressId): void<br/>+ setDefaultAddress(token: SessionToken, <br/>&#160;&#160;&#160;&#160;addressId: AddressId): void<br/>+ updateAddress(token: SessionToken, addressId: AddressId, <br/>&#160;&#160;&#160;&#160;details: AddressDetails): void<br/>+ updateProfile(token: SessionToken, fullName: String, <br/>&#160;&#160;&#160;&#160;email: String, phone: String): UserProfile<br/>+ viewProfile(token: SessionToken): UserProfile<br/>- ensureNotUsedByOthers(user: User, email: Email, <br/>&#160;&#160;&#160;&#160;phone: PhoneNumber): void<br/><u>- isBlank(text: String): boolean</u></td></tr></table>>];
+		org_example_service_RegistrationService	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>RegistrationService</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- users: UserRepository<br/>- passwordHasher: PasswordHasher<br/>- ids: IdGenerator<br/>- clock: Clock</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» RegistrationService(users: UserRepository, <br/>&#160;&#160;&#160;&#160;passwordHasher: PasswordHasher, ids: IdGenerator, clock: Clock)<br/>+ createManager(request: RegistrationRequest): UserProfile<br/>+ register(request: RegistrationRequest): UserProfile<br/>- createAccount(request: RegistrationRequest, <br/>&#160;&#160;&#160;&#160;role: Role): UserProfile<br/>- ensureContactIsFree(email: Email, phone: PhoneNumber): void<br/><u>- isBlank(text: String): boolean</u></td></tr></table>>];
+	}
+	subgraph cluster_1 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service.notification</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_notification_Notification	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#555555"><tr><td><font point-size="8">«record»</font><br/><b>Notification</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- recipient: String<br/>- subject: String<br/>- body: String<br/>- sentAt: LocalDateTime</td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr></table>>];
+		org_example_service_notification_NotificationOutbox	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>NotificationOutbox</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- sent: List&lt;Notification&gt;<br/>- clock: Clock</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» NotificationOutbox(clock: Clock)<br/>+ all(): List&lt;Notification&gt;<br/>+ latestFor(recipient: String): Optional&lt;Notification&gt;<br/>+ send(recipient: String, subject: String, <br/>&#160;&#160;&#160;&#160;body: String): Notification</td></tr></table>>];
+		org_example_service_notification_NotificationSender	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>NotificationSender</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ send(recipient: String, subject: String, <br/>&#160;&#160;&#160;&#160;body: String): Notification</td></tr></table>>];
+		org_example_service_notification_SentNotifications	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>SentNotifications</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ all(): List&lt;Notification&gt;<br/>+ latestFor(recipient: String): Optional&lt;Notification&gt;</td></tr></table>>];
+	}
+	subgraph cluster_2 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service.repository</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_repository_IdGenerator	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>IdGenerator</i></b></td></tr></table>>];
+		org_example_service_repository_Repository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>Repository&lt;I, T&gt;</i></b></td></tr></table>>];
+		org_example_service_repository_ResetCodeRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>ResetCodeRepository</i></b></td></tr></table>>];
+		org_example_service_repository_SessionRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>SessionRepository</i></b></td></tr></table>>];
+		org_example_service_repository_UserRepository	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>UserRepository</i></b></td></tr></table>>];
+	}
+	subgraph cluster_3 {
+		graph [color="#9a9a9a",
+			fontsize=9,
+			label=<<i>org.example.service.security</i>>,
+			style="rounded,dashed"
+		];
+		org_example_service_security_CodeGenerator	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>CodeGenerator</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ digits(count: int): String<br/>+ hex(byteCount: int): String</td></tr></table>>];
+		org_example_service_security_PasswordHasher	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF2FB" color="#555555"><tr><td><font point-size="8">«interface»</font><br/><b><i>PasswordHasher</i></b></td></tr><tr><td align="left" balign="left" border="1" sides="t"> </td></tr><tr><td align="left" balign="left" border="1" sides="t">+ hash(rawPassword: String): PasswordHash<br/>+ matches(rawPassword: String, stored: PasswordHash): boolean</td></tr></table>>];
+		org_example_service_security_Pbkdf2PasswordHasher	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>Pbkdf2PasswordHasher</b></td></tr><tr><td align="left" balign="left" border="1" sides="t"><u>- ALGORITHM: String</u><br/><u>- ITERATIONS: int</u><br/><u>- KEY_LENGTH_BITS: int</u><br/><u>- SALT_LENGTH_BYTES: int</u><br/>- random: SecureRandom</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» Pbkdf2PasswordHasher()<br/>+ hash(rawPassword: String): PasswordHash<br/>+ matches(rawPassword: String, stored: PasswordHash): boolean<br/><u>- derive(rawPassword: String, salt: byte[]): byte[]</u><br/><u>- encode(bytes: byte[]): String</u></td></tr></table>>];
+		org_example_service_security_SecureCodeGenerator	[label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E7" color="#555555"><tr><td><b>SecureCodeGenerator</b></td></tr><tr><td align="left" balign="left" border="1" sides="t">- random: SecureRandom</td></tr><tr><td align="left" balign="left" border="1" sides="t">+ «create» SecureCodeGenerator()<br/>+ digits(count: int): String<br/>+ hex(byteCount: int): String</td></tr></table>>];
+	}
+	org_example_service_AuthService -> org_example_service_AccessGuard	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_AuthService -> org_example_service_Authenticator	[arrowhead=onormal,
+		arrowsize=1.1,
+		minlen=1,
+		style=dashed];
+	org_example_service_AuthService -> org_example_service_repository_SessionRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" sessions",
+		minlen=2];
+	org_example_service_AuthService -> org_example_service_repository_UserRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" users"];
+	org_example_service_AuthService -> org_example_service_security_CodeGenerator	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" codes"];
+	org_example_service_AuthService -> org_example_service_security_PasswordHasher	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" passwordHasher"];
+	org_example_service_PasswordRecoveryService -> org_example_service_notification_NotificationSender	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" notifications"];
+	org_example_service_PasswordRecoveryService -> org_example_service_repository_ResetCodeRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" resetCodes",
+		minlen=1];
+	org_example_service_PasswordRecoveryService -> org_example_service_repository_UserRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" users"];
+	org_example_service_PasswordRecoveryService -> org_example_service_security_CodeGenerator	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" codes"];
+	org_example_service_PasswordRecoveryService -> org_example_service_security_PasswordHasher	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" passwordHasher"];
+	org_example_service_ProfileService -> org_example_service_AccessGuard	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" auth"];
+	org_example_service_ProfileService -> org_example_service_repository_IdGenerator	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" ids"];
+	org_example_service_ProfileService -> org_example_service_repository_UserRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" users"];
+	org_example_service_RegistrationService -> org_example_service_repository_IdGenerator	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" ids"];
+	org_example_service_RegistrationService -> org_example_service_repository_UserRepository	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" users"];
+	org_example_service_RegistrationService -> org_example_service_security_PasswordHasher	[arrowhead=vee,
+		constraint=true,
+		headlabel=1,
+		label=" passwordHasher"];
+	org_example_service_notification_NotificationOutbox -> org_example_service_notification_NotificationSender	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_notification_NotificationOutbox -> org_example_service_notification_SentNotifications	[arrowhead=onormal,
+		arrowsize=1.1,
+		minlen=1,
+		style=dashed];
+	org_example_service_repository_ResetCodeRepository -> org_example_service_repository_Repository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_repository_SessionRepository -> org_example_service_repository_Repository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_repository_UserRepository -> org_example_service_repository_Repository	[arrowhead=onormal,
+		arrowsize=1.1,
+		style=dashed];
+	org_example_service_security_Pbkdf2PasswordHasher -> org_example_service_security_PasswordHasher	[arrowhead=onormal,
+		arrowsize=1.1,
+		minlen=1,
+		style=dashed];
+	org_example_service_security_SecureCodeGenerator -> org_example_service_security_CodeGenerator	[arrowhead=onormal,
+		arrowsize=1.1,
+		minlen=1,
+		style=dashed];
+}

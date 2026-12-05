@@ -27,6 +27,11 @@ public class CliSession {
         return role == Role.MANAGER;
     }
 
+    /** Returns the role of the logged-in user, or empty for a guest. */
+    public Optional<Role> role() {
+        return Optional.ofNullable(role);
+    }
+
     public Optional<SessionToken> token() {
         return Optional.ofNullable(token);
     }
