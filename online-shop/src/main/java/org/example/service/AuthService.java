@@ -1,9 +1,7 @@
 package org.example.service;
 
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.util.HexFormat;
 import java.util.Objects;
 
 import org.example.model.user.Session;
@@ -13,6 +11,7 @@ import org.example.service.exception.AccessDeniedException;
 import org.example.service.exception.AuthenticationException;
 import org.example.service.repository.SessionRepository;
 import org.example.service.repository.UserRepository;
+import org.example.service.security.CodeGenerator;
 import org.example.service.security.PasswordHasher;
 
 /**
@@ -32,13 +31,14 @@ public class AuthService implements Authenticator, AccessGuard {
     private final SessionRepository sessions;
     private final PasswordHasher passwordHasher;
     private final Clock clock;
-    private final SecureRandom random = new SecureRandom();
+    private final CodeGenerator codes;
 
     public AuthService(UserRepository users, SessionRepository sessions,
-            PasswordHasher passwordHasher, Clock clock) {
+            PasswordHasher passwordHasher, CodeGenerator codes, Clock clock) {
         this.users = Objects.requireNonNull(users, "users");
         this.sessions = Objects.requireNonNull(sessions, "sessions");
         this.passwordHasher = Objects.requireNonNull(passwordHasher, "passwordHasher");
+        this.codes = Objects.requireNonNull(codes, "codes");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
@@ -123,9 +123,7 @@ public class AuthService implements Authenticator, AccessGuard {
     }
 
     private SessionToken newToken() {
-        byte[] bytes = new byte[TOKEN_BYTES];
-        random.nextBytes(bytes);
-        return new SessionToken(HexFormat.of().formatHex(bytes));
+        return new SessionToken(codes.hex(TOKEN_BYTES));
     }
 
     private LocalDateTime now() {

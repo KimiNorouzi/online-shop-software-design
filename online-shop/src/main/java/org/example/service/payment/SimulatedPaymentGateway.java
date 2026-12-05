@@ -1,8 +1,10 @@
 package org.example.service.payment;
 
-import java.security.SecureRandom;
+import java.util.Objects;
 
 import org.example.model.common.Money;
+import org.example.service.security.CodeGenerator;
+import org.example.service.security.SecureCodeGenerator;
 
 /**
  * A gateway simulator for development and demonstration.
@@ -14,25 +16,26 @@ public class SimulatedPaymentGateway implements PaymentGateway {
 
     private static final int TRACKING_CODE_DIGITS = 12;
 
-    private final SecureRandom random = new SecureRandom();
+    private final CodeGenerator codes;
+
+    /** Creates a simulator that uses secure random tracking codes. */
+    public SimulatedPaymentGateway() {
+        this(new SecureCodeGenerator());
+    }
+
+    public SimulatedPaymentGateway(CodeGenerator codes) {
+        this.codes = Objects.requireNonNull(codes, "codes");
+    }
 
     @Override
     public GatewayCallback process(PaymentRequest request, GatewayAction customerAction) {
         return switch (customerAction) {
             case CONFIRM -> new GatewayCallback(request.paymentId(), true, request.amount(),
-                    newTrackingCode(), "Payment approved.");
+                    codes.digits(TRACKING_CODE_DIGITS), "Payment approved.");
             case CANCEL -> new GatewayCallback(request.paymentId(), false, Money.ZERO, null,
                     "Payment cancelled by the customer.");
             case DECLINED_BY_BANK -> new GatewayCallback(request.paymentId(), false,
                     Money.ZERO, null, "Payment declined by the bank.");
         };
-    }
-
-    private String newTrackingCode() {
-        StringBuilder code = new StringBuilder();
-        for (int i = 0; i < TRACKING_CODE_DIGITS; i++) {
-            code.append(random.nextInt(10));
-        }
-        return code.toString();
     }
 }

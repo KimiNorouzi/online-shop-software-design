@@ -20,8 +20,10 @@ import org.example.service.StockLedger;
 import org.example.service.notification.NotificationOutbox;
 import org.example.service.payment.PaymentGateway;
 import org.example.service.payment.verification.PaymentVerifier;
+import org.example.service.security.CodeGenerator;
 import org.example.service.security.PasswordHasher;
 import org.example.service.security.Pbkdf2PasswordHasher;
+import org.example.service.security.SecureCodeGenerator;
 import org.example.service.storage.InMemoryDataStore;
 
 /**
@@ -49,11 +51,13 @@ public final class ApplicationContext {
     private ApplicationContext(Clock clock, PaymentGateway gateway) {
         InMemoryDataStore store = new InMemoryDataStore();
         PasswordHasher hasher = new Pbkdf2PasswordHasher();
+        CodeGenerator codes = new SecureCodeGenerator();
         outbox = new NotificationOutbox(clock);
-        authService = new AuthService(store.users(), store.sessions(), hasher, clock);
+        authService = new AuthService(store.users(), store.sessions(), hasher, codes,
+                clock);
         AccessGuard guard = authService;
         accountService = new AccountService(store.users(), store.resetCodes(), hasher, outbox,
-                store.ids(), clock);
+                store.ids(), codes, clock);
         profileService = new ProfileService(guard, store.users(), store.ids());
         catalogService = new CatalogService(store.products(), store.categories(),
                 store.reviews());

@@ -1,6 +1,5 @@
 package org.example.service;
 
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -22,6 +21,7 @@ import org.example.service.notification.NotificationOutbox;
 import org.example.service.repository.IdGenerator;
 import org.example.service.repository.ResetCodeRepository;
 import org.example.service.repository.UserRepository;
+import org.example.service.security.CodeGenerator;
 import org.example.service.security.PasswordHasher;
 
 /**
@@ -40,17 +40,18 @@ public class AccountService {
     private final NotificationOutbox outbox;
     private final IdGenerator ids;
     private final Clock clock;
-    private final SecureRandom random = new SecureRandom();
+    private final CodeGenerator codes;
 
     public AccountService(UserRepository users,
             ResetCodeRepository resetCodes,
             PasswordHasher passwordHasher, NotificationOutbox outbox, IdGenerator ids,
-            Clock clock) {
+            CodeGenerator codes, Clock clock) {
         this.users = Objects.requireNonNull(users, "users");
         this.resetCodes = Objects.requireNonNull(resetCodes, "resetCodes");
         this.passwordHasher = Objects.requireNonNull(passwordHasher, "passwordHasher");
         this.outbox = Objects.requireNonNull(outbox, "outbox");
         this.ids = Objects.requireNonNull(ids, "ids");
+        this.codes = Objects.requireNonNull(codes, "codes");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
@@ -87,7 +88,7 @@ public class AccountService {
      */
     public String requestPasswordReset(String identifier) {
         User user = findRegisteredUser(identifier);
-        String code = newResetCode();
+        String code = codes.digits(RESET_CODE_DIGITS);
         LocalDateTime expiresAt = now().plus(RESET_CODE_LIFETIME);
         resetCodes.save(new PasswordResetCode(user.id(), code, expiresAt));
         String destination = identifier.trim();
@@ -144,14 +145,6 @@ public class AccountService {
         return users.findByLoginIdentifier(identifier.trim())
                 .orElseThrow(() -> new NotFoundException(
                         "No account is registered with this e-mail or mobile number."));
-    }
-
-    private String newResetCode() {
-        StringBuilder code = new StringBuilder();
-        for (int i = 0; i < RESET_CODE_DIGITS; i++) {
-            code.append(random.nextInt(10));
-        }
-        return code.toString();
     }
 
     private LocalDateTime now() {
