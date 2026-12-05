@@ -12,8 +12,6 @@ import org.example.model.catalog.Product;
 import org.example.model.catalog.ProductDetails;
 import org.example.model.catalog.ProductId;
 import org.example.model.catalog.Stock;
-import org.example.model.catalog.StockChange;
-import org.example.model.catalog.StockChangeReason;
 import org.example.model.common.Money;
 import org.example.model.user.SessionToken;
 import org.example.model.user.User;
@@ -21,7 +19,6 @@ import org.example.service.exception.NotFoundException;
 import org.example.service.repository.CategoryRepository;
 import org.example.service.repository.IdGenerator;
 import org.example.service.repository.ProductRepository;
-import org.example.service.repository.StockChangeLog;
 
 /**
  * The product part of the management panel: categories and products.
@@ -34,17 +31,17 @@ public class ProductAdminService {
     private final AuthService auth;
     private final ProductRepository products;
     private final CategoryRepository categories;
-    private final StockChangeLog stockLog;
+    private final StockLedger stockLedger;
     private final IdGenerator ids;
     private final Clock clock;
 
     public ProductAdminService(AuthService auth, ProductRepository products,
-            CategoryRepository categories, StockChangeLog stockLog,
+            CategoryRepository categories, StockLedger stockLedger,
             IdGenerator ids, Clock clock) {
         this.auth = Objects.requireNonNull(auth, "auth");
         this.products = Objects.requireNonNull(products, "products");
         this.categories = Objects.requireNonNull(categories, "categories");
-        this.stockLog = Objects.requireNonNull(stockLog, "stockLog");
+        this.stockLedger = Objects.requireNonNull(stockLedger, "stockLedger");
         this.ids = Objects.requireNonNull(ids, "ids");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
@@ -103,8 +100,7 @@ public class ProductAdminService {
         Product product = Product.create(new ProductId(ids.next("P")), details, price,
                 initialStock, categoryId, now());
         products.save(product);
-        stockLog.record(new StockChange(product.id(), Stock.EMPTY, initialStock,
-                StockChangeReason.INITIAL_STOCK, manager.id(), now()));
+        stockLedger.recordInitialStock(product, manager.id());
         return product;
     }
 
@@ -121,13 +117,8 @@ public class ProductAdminService {
         User manager = auth.requireManager(managerToken);
         Product product = requireProduct(productId);
         requireCategory(categoryId);
-        Stock before = product.stock();
         product.update(details, price, categoryId);
-        if (!before.equals(stock)) {
-            product.replaceStock(stock);
-            stockLog.record(new StockChange(productId, before, stock,
-                    StockChangeReason.MANUAL_EDIT, manager.id(), now()));
-        }
+        stockLedger.replace(product, stock, manager.id());
         return product;
     }
 
