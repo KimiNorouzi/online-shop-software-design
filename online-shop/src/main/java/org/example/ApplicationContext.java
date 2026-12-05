@@ -3,8 +3,10 @@ package org.example;
 import java.time.Clock;
 import java.util.Objects;
 
+import org.example.service.AccessGuard;
 import org.example.service.AccountService;
 import org.example.service.AuthService;
+import org.example.service.Authenticator;
 import org.example.service.CartService;
 import org.example.service.CatalogService;
 import org.example.service.CheckoutService;
@@ -49,25 +51,26 @@ public final class ApplicationContext {
         PasswordHasher hasher = new Pbkdf2PasswordHasher();
         outbox = new NotificationOutbox(clock);
         authService = new AuthService(store.users(), store.sessions(), hasher, clock);
+        AccessGuard guard = authService;
         accountService = new AccountService(store.users(), store.resetCodes(), hasher, outbox,
                 store.ids(), clock);
-        profileService = new ProfileService(authService, store.users(), store.ids());
+        profileService = new ProfileService(guard, store.users(), store.ids());
         catalogService = new CatalogService(store.products(), store.categories(),
                 store.reviews());
-        cartService = new CartService(authService, store.carts(), store.products());
-        checkoutService = new CheckoutService(authService, store.carts(), store.products(),
+        cartService = new CartService(guard, store.carts(), store.products());
+        checkoutService = new CheckoutService(guard, store.carts(), store.products(),
                 store.drafts(), store.orders(), store.ids(), clock);
         StockLedger stockLedger = new StockLedger(store.stockLog(), clock);
-        paymentService = new PaymentService(authService, store.orders(), store.payments(),
+        paymentService = new PaymentService(guard, store.orders(), store.payments(),
                 store.products(), stockLedger,
                 PaymentVerifier.withDefaultRules(store.products()), gateway, store.ids(),
                 clock);
-        orderService = new OrderService(authService, store.orders(), store.payments(),
+        orderService = new OrderService(guard, store.orders(), store.payments(),
                 store.users(), clock);
-        reviewService = new ReviewService(authService, store.reviews(), store.products(),
+        reviewService = new ReviewService(guard, store.reviews(), store.products(),
                 store.orders(), store.ids(), clock);
-        inventoryService = new InventoryService(authService, store.products(), stockLedger);
-        productAdminService = new ProductAdminService(authService, store.products(),
+        inventoryService = new InventoryService(guard, store.products(), stockLedger);
+        productAdminService = new ProductAdminService(guard, store.products(),
                 store.categories(), stockLedger, store.ids(), clock);
     }
 
@@ -81,7 +84,8 @@ public final class ApplicationContext {
         return outbox;
     }
 
-    public AuthService authService() {
+    /** Returns the login and logout operations, the only part of AuthService the CLI needs. */
+    public Authenticator authenticator() {
         return authService;
     }
 

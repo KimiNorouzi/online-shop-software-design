@@ -3,19 +3,19 @@ package org.example.cli;
 import java.util.List;
 import java.util.Objects;
 
-import org.example.service.AuthService;
+import org.example.service.Authenticator;
 
 /** The main menu of a logged-in customer. */
 public class CustomerMenu extends Menu {
 
-    private final AuthService auth;
+    private final Authenticator auth;
     private final CatalogMenu catalogMenu;
     private final CartMenu cartMenu;
     private final OrderHistoryMenu orderHistoryMenu;
     private final ProfileMenu profileMenu;
     private final CliSession session;
 
-    public CustomerMenu(ConsoleIO io, AuthService auth, CatalogMenu catalogMenu,
+    public CustomerMenu(ConsoleIO io, Authenticator auth, CatalogMenu catalogMenu,
             CartMenu cartMenu, OrderHistoryMenu orderHistoryMenu, ProfileMenu profileMenu,
             CliSession session) {
         super(io);

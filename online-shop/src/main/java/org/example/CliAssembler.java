@@ -37,11 +37,11 @@ public final class CliAssembler {
                 context.paymentService(), paymentPrompt, session);
 
         GuestMenu guestMenu = new GuestMenu(io, context.accountService(),
-                context.authService(), context.profileService(), context.outbox(),
+                context.authenticator(), context.profileService(), context.outbox(),
                 catalogMenu, session);
-        CustomerMenu customerMenu = new CustomerMenu(io, context.authService(), catalogMenu,
+        CustomerMenu customerMenu = new CustomerMenu(io, context.authenticator(), catalogMenu,
                 cartMenu, orderHistoryMenu, profileMenu, session);
-        ManagerMenu managerMenu = new ManagerMenu(io, context.authService(),
+        ManagerMenu managerMenu = new ManagerMenu(io, context.authenticator(),
                 new ManagerProductMenu(io, context.productAdminService(), session),
                 new ManagerInventoryMenu(io, context.inventoryService(), session),
                 new ManagerOrderMenu(io, context.orderService(), session), session);

@@ -7,7 +7,7 @@ import org.example.model.user.PasswordPolicy;
 import org.example.model.user.Session;
 import org.example.model.user.UserProfile;
 import org.example.service.AccountService;
-import org.example.service.AuthService;
+import org.example.service.Authenticator;
 import org.example.service.ProfileService;
 import org.example.service.dto.RegistrationRequest;
 import org.example.service.notification.NotificationOutbox;
@@ -16,13 +16,13 @@ import org.example.service.notification.NotificationOutbox;
 public class GuestMenu extends Menu {
 
     private final AccountService accounts;
-    private final AuthService auth;
+    private final Authenticator auth;
     private final ProfileService profiles;
     private final NotificationOutbox outbox;
     private final CatalogMenu catalogMenu;
     private final CliSession session;
 
-    public GuestMenu(ConsoleIO io, AccountService accounts, AuthService auth,
+    public GuestMenu(ConsoleIO io, AccountService accounts, Authenticator auth,
             ProfileService profiles, NotificationOutbox outbox, CatalogMenu catalogMenu,
             CliSession session) {
         super(io);

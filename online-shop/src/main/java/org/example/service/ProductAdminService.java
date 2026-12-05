@@ -28,14 +28,14 @@ import org.example.service.repository.ProductRepository;
  */
 public class ProductAdminService {
 
-    private final AuthService auth;
+    private final AccessGuard auth;
     private final ProductRepository products;
     private final CategoryRepository categories;
     private final StockLedger stockLedger;
     private final IdGenerator ids;
     private final Clock clock;
 
-    public ProductAdminService(AuthService auth, ProductRepository products,
+    public ProductAdminService(AccessGuard auth, ProductRepository products,
             CategoryRepository categories, StockLedger stockLedger,
             IdGenerator ids, Clock clock) {
         this.auth = Objects.requireNonNull(auth, "auth");

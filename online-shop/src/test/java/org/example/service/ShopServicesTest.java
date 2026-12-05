@@ -62,8 +62,8 @@ class ShopServicesTest {
                 new RegistrationRequest("Manager", "boss@shop.ir", "", "Boss12345"));
         app.accountService().register(
                 new RegistrationRequest("Sara Karimi", "sara@example.com", "", "Sara12345"));
-        manager = app.authService().login("boss@shop.ir", "Boss12345").token();
-        customer = app.authService().login("sara@example.com", "Sara12345").token();
+        manager = app.authenticator().login("boss@shop.ir", "Boss12345").token();
+        customer = app.authenticator().login("sara@example.com", "Sara12345").token();
         books = app.productAdminService().createCategory(manager, "Books", "").id();
         book = app.productAdminService().createProduct(manager,
                 new ProductDetails("Clean Code", "", "Prentice Hall", List.of()),
@@ -85,13 +85,13 @@ class ShopServicesTest {
     @Test
     void wrongPasswordAndEmptyFieldsFailLogin() {
         assertThrows(AuthenticationException.class,
-                () -> app.authService().login("sara@example.com", "wrong1234"));
-        assertThrows(AuthenticationException.class, () -> app.authService().login("", ""));
+                () -> app.authenticator().login("sara@example.com", "wrong1234"));
+        assertThrows(AuthenticationException.class, () -> app.authenticator().login("", ""));
     }
 
     @Test
     void loggedOutTokenCannotReachPrivateData() {
-        app.authService().logout(customer);
+        app.authenticator().logout(customer);
         assertThrows(AuthenticationException.class,
                 () -> app.profileService().viewProfile(customer));
         assertThrows(AuthenticationException.class, () -> app.cartService().viewCart(customer));
@@ -103,7 +103,7 @@ class ShopServicesTest {
         String body = app.outbox().latestFor("sara@example.com").orElseThrow().body();
         String code = body.replaceAll("\\D+", " ").trim().split(" ")[0];
         app.accountService().resetPassword("sara@example.com", code, "NewPass123");
-        app.authService().login("sara@example.com", "NewPass123");
+        app.authenticator().login("sara@example.com", "NewPass123");
         assertThrows(DomainException.class, () -> app.accountService()
                 .resetPassword("sara@example.com", code, "Again1234"));
         assertThrows(NotFoundException.class,
