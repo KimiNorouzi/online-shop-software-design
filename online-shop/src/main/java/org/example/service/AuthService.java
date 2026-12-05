@@ -18,10 +18,11 @@ import org.example.service.security.PasswordHasher;
 /**
  * Logs users in and out and checks that every protected request comes from an active session.
  *
- * <p>Covers user stories 2 (login) and 3 (logout). Other services call
- * {@link #requireUser} and {@link #requireManager} to protect their operations.
+ * <p>Covers user stories 2 (login) and 3 (logout). The class implements two separate
+ * interfaces: {@link Authenticator} for the terminal interface and {@link AccessGuard} for
+ * the services that protect their operations.
  */
-public class AuthService {
+public class AuthService implements Authenticator, AccessGuard {
 
     private static final int TOKEN_BYTES = 24;
     private static final String INVALID_CREDENTIALS =
@@ -49,6 +50,7 @@ public class AuthService {
      * account has that e-mail or mobile number, or if the password is wrong (the message
      * does not reveal which). Otherwise stores and returns a new active session.
      */
+    @Override
     public Session login(String identifier, String rawPassword) {
         if (isBlank(identifier) || isBlank(rawPassword)) {
             throw new AuthenticationException(
@@ -70,6 +72,7 @@ public class AuthService {
      * EFFECTS: Throws AuthenticationException if the token does not belong to an active
      * session; otherwise ends it, so later requests with the token are rejected.
      */
+    @Override
     public void logout(SessionToken token) {
         requireActiveSession(token).end(now());
     }
@@ -79,6 +82,7 @@ public class AuthService {
      *
      * <p>EFFECTS: Throws AuthenticationException if the token is null, unknown or ended.
      */
+    @Override
     public User requireUser(SessionToken token) {
         Session session = requireActiveSession(token);
         return users.findById(session.userId())
@@ -91,6 +95,7 @@ public class AuthService {
      * <p>EFFECTS: Throws AuthenticationException as requireUser does, and
      * AccessDeniedException if the user is not a manager.
      */
+    @Override
     public User requireManager(SessionToken token) {
         User user = requireUser(token);
         if (!user.isManager()) {
@@ -99,6 +104,7 @@ public class AuthService {
         return user;
     }
 
+    @Override
     public boolean isActive(SessionToken token) {
         return token != null
                 && sessions.findById(token).map(Session::isActive).orElse(false);
