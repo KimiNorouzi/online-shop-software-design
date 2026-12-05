@@ -1,0 +1,42 @@
+// UML deployment diagram: how the online shop is built and where it runs.
+digraph Deployment {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=11, nodesep=0.45, ranksep=0.8, compound=true,
+         label=<<b>Deployment Diagram - online-shop</b>>, labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=9];
+  edge [fontname="DejaVu Sans", fontsize=8, color="#444444"];
+
+  subgraph cluster_dev {
+    label=<«device»<br/><b>Developer machine</b><br/><font point-size="8">macOS / Windows / Linux</font>>; style="filled"; fillcolor="#F3F3F3"; color="#666666"; penwidth=1.5;
+    subgraph cluster_devenv {
+      label=<«execution environment»<br/><b>JDK 17 + Apache Maven 3.9</b>>; style="filled"; fillcolor="#FFFFFF"; color="#888888";
+      src [shape=folder, style=filled, fillcolor="#FFF8E7", label=<«artifact»<br/><b>online-shop source</b><br/><font point-size="8">pom.xml, src/main/java, src/test/java</font>>];
+      build [shape=box, style="rounded,filled", fillcolor="#FFFFFF", label="mvn package\n(compile + JUnit 5 tests)"];
+    }
+  }
+
+  github [shape=box3d, style=filled, fillcolor="#EAF2FB", label=<«device»<br/><b>GitHub</b><br/><font point-size="8">repository online-shop-software-design<br/>branches main / develop / member-*</font>>];
+
+  subgraph cluster_user {
+    label=<«device»<br/><b>User computer (customer or manager)</b><br/><font point-size="8">any OS with Java 17 or newer</font>>; style="filled"; fillcolor="#F3F3F3"; color="#666666"; penwidth=1.5;
+    terminal [shape=box3d, style=filled, fillcolor="#FFFFFF", label=<«execution environment»<br/><b>Terminal / console</b><br/><font point-size="8">keyboard input, text output</font>>];
+    subgraph cluster_jvm {
+      label=<«execution environment»<br/><b>Java Virtual Machine 17+</b>>; style="filled"; fillcolor="#FFFFFF"; color="#888888";
+      jar [shape=note, style=filled, fillcolor="#FFF8E7", label=<«artifact»<br/><b>online-shop-1.0-SNAPSHOT.jar</b><br/><font point-size="8">Main-Class: org.example.Main</font>>];
+      comps [shape=box, style=filled, fillcolor="#FFFDF5", label=<<table border="0" cellspacing="1"><tr><td><font point-size="8">«manifest» components</font></td></tr><tr><td align="left"><font point-size="8">Terminal UI · Bootstrap · Authentication<br/>Use-case services · Payment &amp; stock<br/>Security · Notifications · Domain model</font></td></tr></table>>];
+      heap [shape=cylinder, style=filled, fillcolor="#EEF7EE", label=<«in-memory store»<br/><b>JVM heap</b><br/><font point-size="8">In-memory storage component<br/>(data is lost on exit)</font>>];
+      gwsim [shape=component, style=filled, fillcolor="#F4F0FA", label=<«component»<br/><b>SimulatedPaymentGateway</b><br/><font point-size="8">runs in-process</font>>];
+    }
+  }
+
+  bank [shape=box3d, style="dashed,filled", fillcolor="#FFFFFF", color="#888888", fontcolor="#666666",
+        label=<«external system» (future)<br/><b>Bank payment gateway</b><br/><font point-size="8">would replace the simulator by implementing<br/>PaymentGateway; no service changes needed</font>>];
+
+  src -> build [label="input"];
+  src -> github [dir=both, label="git push / pull\n(HTTPS)", ltail=cluster_dev];
+  build -> jar [label="«deploy»\njava -jar / mvn exec:java", lhead=cluster_jvm, ltail=cluster_devenv, style=dashed];
+  terminal -> jar [dir=both, arrowhead=none, arrowtail=none, label="stdin / stdout\n(UTF-8 text)", lhead=cluster_jvm];
+  jar -> comps [style=dotted, arrowhead=none];
+  comps -> heap [style=dashed, arrowhead=vee, label="reads / writes"];
+  comps -> gwsim [style=dashed, arrowhead=vee, label="PaymentGateway"];
+  gwsim -> bank [style=dotted, arrowhead=vee, color="#888888", label="replaced by\n(future)"];
+}
