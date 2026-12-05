@@ -6,30 +6,22 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 import org.example.model.common.DomainException;
-import org.example.model.user.Email;
 import org.example.model.user.PasswordPolicy;
 import org.example.model.user.PasswordResetCode;
-import org.example.model.user.PhoneNumber;
-import org.example.model.user.Role;
 import org.example.model.user.User;
-import org.example.model.user.UserId;
-import org.example.model.user.UserProfile;
-import org.example.service.dto.RegistrationRequest;
-import org.example.service.exception.ConflictException;
 import org.example.service.exception.NotFoundException;
 import org.example.service.notification.NotificationOutbox;
-import org.example.service.repository.IdGenerator;
 import org.example.service.repository.ResetCodeRepository;
 import org.example.service.repository.UserRepository;
 import org.example.service.security.CodeGenerator;
 import org.example.service.security.PasswordHasher;
 
 /**
- * Creates accounts and lets customers recover a forgotten password.
+ * Lets customers recover a forgotten password with a one-time code.
  *
- * <p>Covers user stories 1 (sign-up) and 4 (forgotten password).
+ * <p>Covers user story 4 (forgotten password).
  */
-public class AccountService {
+public class PasswordRecoveryService {
 
     private static final Duration RESET_CODE_LIFETIME = Duration.ofMinutes(10);
     private static final int RESET_CODE_DIGITS = 6;
@@ -38,44 +30,18 @@ public class AccountService {
     private final ResetCodeRepository resetCodes;
     private final PasswordHasher passwordHasher;
     private final NotificationOutbox outbox;
-    private final IdGenerator ids;
-    private final Clock clock;
     private final CodeGenerator codes;
+    private final Clock clock;
 
-    public AccountService(UserRepository users,
-            ResetCodeRepository resetCodes,
-            PasswordHasher passwordHasher, NotificationOutbox outbox, IdGenerator ids,
-            CodeGenerator codes, Clock clock) {
+    public PasswordRecoveryService(UserRepository users, ResetCodeRepository resetCodes,
+            PasswordHasher passwordHasher, NotificationOutbox outbox, CodeGenerator codes,
+            Clock clock) {
         this.users = Objects.requireNonNull(users, "users");
         this.resetCodes = Objects.requireNonNull(resetCodes, "resetCodes");
         this.passwordHasher = Objects.requireNonNull(passwordHasher, "passwordHasher");
         this.outbox = Objects.requireNonNull(outbox, "outbox");
-        this.ids = Objects.requireNonNull(ids, "ids");
         this.codes = Objects.requireNonNull(codes, "codes");
         this.clock = Objects.requireNonNull(clock, "clock");
-    }
-
-    /**
-     * Registers a guest as a new customer.
-     *
-     * <p>MODIFIES: the user store.
-     * EFFECTS: Throws DomainException if the name is empty, both e-mail and mobile are
-     * empty, the e-mail or mobile has an invalid format, or the password breaks the password
-     * policy. Throws ConflictException if the e-mail or mobile is already registered.
-     * Otherwise stores a CUSTOMER account whose password is kept only as a salted hash and
-     * returns its profile.
-     */
-    public UserProfile register(RegistrationRequest request) {
-        return createAccount(request, Role.CUSTOMER);
-    }
-
-    /**
-     * Creates a manager account. Used when the application starts, never by customers.
-     *
-     * <p>EFFECTS: Same as register, except that the new account has role MANAGER.
-     */
-    public UserProfile createManager(RegistrationRequest request) {
-        return createAccount(request, Role.MANAGER);
     }
 
     /**
@@ -114,32 +80,8 @@ public class AccountService {
         user.changePassword(passwordHasher.hash(newRawPassword));
     }
 
-    private UserProfile createAccount(RegistrationRequest request, Role role) {
-        Objects.requireNonNull(request, "request");
-        Email email = isBlank(request.email()) ? null : new Email(request.email());
-        PhoneNumber phone = isBlank(request.phone()) ? null : new PhoneNumber(request.phone());
-        if (email == null && phone == null) {
-            throw new DomainException("Enter an e-mail address or a mobile number.");
-        }
-        ensureContactIsFree(email, phone);
-        PasswordPolicy.validate(request.rawPassword());
-        User user = User.register(new UserId(ids.next("U")), request.fullName(), email, phone,
-                passwordHasher.hash(request.rawPassword()), role, now());
-        users.save(user);
-        return user.profile();
-    }
-
-    private void ensureContactIsFree(Email email, PhoneNumber phone) {
-        if (email != null && users.findByEmail(email).isPresent()) {
-            throw new ConflictException("This e-mail address is already registered.");
-        }
-        if (phone != null && users.findByPhone(phone).isPresent()) {
-            throw new ConflictException("This mobile number is already registered.");
-        }
-    }
-
     private User findRegisteredUser(String identifier) {
-        if (isBlank(identifier)) {
+        if (identifier == null || identifier.isBlank()) {
             throw new DomainException("Enter your e-mail address or mobile number.");
         }
         return users.findByLoginIdentifier(identifier.trim())
@@ -149,9 +91,5 @@ public class AccountService {
 
     private LocalDateTime now() {
         return LocalDateTime.now(clock);
-    }
-
-    private static boolean isBlank(String text) {
-        return text == null || text.isBlank();
     }
 }

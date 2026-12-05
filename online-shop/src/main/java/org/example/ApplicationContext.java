@@ -4,7 +4,6 @@ import java.time.Clock;
 import java.util.Objects;
 
 import org.example.service.AccessGuard;
-import org.example.service.AccountService;
 import org.example.service.AuthService;
 import org.example.service.Authenticator;
 import org.example.service.CartService;
@@ -12,9 +11,11 @@ import org.example.service.CatalogService;
 import org.example.service.CheckoutService;
 import org.example.service.InventoryService;
 import org.example.service.OrderService;
+import org.example.service.PasswordRecoveryService;
 import org.example.service.PaymentService;
 import org.example.service.ProductAdminService;
 import org.example.service.ProfileService;
+import org.example.service.RegistrationService;
 import org.example.service.ReviewService;
 import org.example.service.StockLedger;
 import org.example.service.notification.NotificationOutbox;
@@ -37,7 +38,8 @@ public final class ApplicationContext {
 
     private final NotificationOutbox outbox;
     private final AuthService authService;
-    private final AccountService accountService;
+    private final RegistrationService registrationService;
+    private final PasswordRecoveryService passwordRecoveryService;
     private final ProfileService profileService;
     private final CatalogService catalogService;
     private final CartService cartService;
@@ -56,8 +58,10 @@ public final class ApplicationContext {
         authService = new AuthService(store.users(), store.sessions(), hasher, codes,
                 clock);
         AccessGuard guard = authService;
-        accountService = new AccountService(store.users(), store.resetCodes(), hasher, outbox,
-                store.ids(), codes, clock);
+        registrationService = new RegistrationService(store.users(), hasher, store.ids(),
+                clock);
+        passwordRecoveryService = new PasswordRecoveryService(store.users(),
+                store.resetCodes(), hasher, outbox, codes, clock);
         profileService = new ProfileService(guard, store.users(), store.ids());
         catalogService = new CatalogService(store.products(), store.categories(),
                 store.reviews());
@@ -93,8 +97,12 @@ public final class ApplicationContext {
         return authService;
     }
 
-    public AccountService accountService() {
-        return accountService;
+    public RegistrationService registrationService() {
+        return registrationService;
+    }
+
+    public PasswordRecoveryService passwordRecoveryService() {
+        return passwordRecoveryService;
     }
 
     public ProfileService profileService() {

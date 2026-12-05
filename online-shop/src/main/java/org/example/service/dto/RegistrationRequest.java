@@ -3,7 +3,7 @@ package org.example.service.dto;
 /**
  * The data a guest enters in the sign-up form.
  *
- * <p>Values are raw text exactly as typed; {@code AccountService} validates them.
+ * <p>Values are raw text exactly as typed; {@code RegistrationService} validates them.
  *
  * @param fullName    the guest's full name
  * @param email       an e-mail address, or blank

@@ -48,11 +48,11 @@ public final class SampleDataLoader {
     }
 
     private void loadAll() {
-        context.accountService().createManager(new RegistrationRequest(
+        context.registrationService().createManager(new RegistrationRequest(
                 "Store Manager", MANAGER_LOGIN, "", MANAGER_PASSWORD));
-        context.accountService().register(new RegistrationRequest(
+        context.registrationService().register(new RegistrationRequest(
                 "Kimia Norouzi", CUSTOMER_LOGIN, "09120001122", CUSTOMER_PASSWORD));
-        context.accountService().register(new RegistrationRequest(
+        context.registrationService().register(new RegistrationRequest(
                 "Rozhan Vasef", "", SECOND_CUSTOMER_LOGIN, SECOND_CUSTOMER_PASSWORD));
 
         SessionToken manager = login(MANAGER_LOGIN, MANAGER_PASSWORD);

@@ -36,7 +36,8 @@ public final class CliAssembler {
         OrderHistoryMenu orderHistoryMenu = new OrderHistoryMenu(io, context.orderService(),
                 context.paymentService(), paymentPrompt, session);
 
-        GuestMenu guestMenu = new GuestMenu(io, context.accountService(),
+        GuestMenu guestMenu = new GuestMenu(io, context.registrationService(),
+                context.passwordRecoveryService(),
                 context.authenticator(), context.profileService(), context.outbox(),
                 catalogMenu, session);
         CustomerMenu customerMenu = new CustomerMenu(io, context.authenticator(), catalogMenu,
