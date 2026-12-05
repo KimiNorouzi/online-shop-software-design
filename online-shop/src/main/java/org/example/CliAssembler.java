@@ -1,6 +1,7 @@
 package org.example;
 
 import java.util.List;
+import java.util.Map;
 
 import org.example.cli.CartMenu;
 import org.example.cli.CatalogMenu;
@@ -17,6 +18,7 @@ import org.example.cli.OrderHistoryMenu;
 import org.example.cli.PaymentPrompt;
 import org.example.cli.ProfileMenu;
 import org.example.cli.ShopCli;
+import org.example.model.user.Role;
 
 /** Builds the terminal interface on top of the services of an {@link ApplicationContext}. */
 public final class CliAssembler {
@@ -58,6 +60,7 @@ public final class CliAssembler {
                         new MenuOption("Products and categories", productMenu::run),
                         new MenuOption("Inventory", inventoryMenu::run),
                         new MenuOption("Orders", orderMenu::run)));
-        return new ShopCli(io, session, guestMenu, customerMenu, managerMenu);
+        return new ShopCli(io, session, guestMenu,
+                Map.of(Role.CUSTOMER, customerMenu, Role.MANAGER, managerMenu));
     }
 }
